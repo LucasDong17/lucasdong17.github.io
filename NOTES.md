@@ -18,6 +18,9 @@ No other Vercel setting is needed. The local `node server.js` helper uses the sa
 
 ## Current version
 
+- A visible help button opens the safety dialog with U.S. call/text 988 and call 911 links. The mood check-in and three-tap slow-breath activity do not save personal information or assign a score.
+- Tutor quests can be filtered by math, science, English, or history. The quest log shows completed and remaining tutor quests and stations in the current project. Role-play can replay the same situation or start a different one.
+- Tutor hints use the live AI when available and a labeled built-in hint otherwise. Requests to write mean or insulting content about classmates are refused and redirected to respectful words.
 - Tutor quests earn 20 points on the first correct answer to each quest in a tab. Project quest stations earn 10 points the first time each station is checked. Every 50 points raises the learning level. Replaying a tutor quest or toggling a station does not award points twice. Points and levels stay in the current tab; relaxing games and role-play have no learning score.
 - A three-turn group-member role-play level lets students practice different project conversations. “Try a new situation” randomly chooses a different scene from the current one. It uses a dedicated AI role-play mode when connected and clearly labeled, message-aware offline replies otherwise; there are no scores or penalties.
 - A gentle project quest builder turns a student's own report, presentation, poster, or creative assignment into five small, checkable stations with an encouraging progress trail and no timer or score. It works without an API key and keeps the project only in the current tab.

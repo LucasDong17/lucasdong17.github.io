@@ -9,18 +9,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=22">
+  <link rel="stylesheet" href="styles.css?v=23">
 </head>
 <body>
   <div class="soft-shape shape-one" aria-hidden="true"></div>
   <div class="soft-shape shape-two" aria-hidden="true"></div>
   <header class="topbar">
     <a class="brand" href="#coach" aria-label="School's Helper home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>School's <strong>Helper</strong></span></a>
-    <button class="game-launch" type="button" data-open-game>🎮 Relaxing games</button>
+    <div class="top-actions"><button class="help-now" id="helpNow" type="button">Need help now?</button><button class="game-launch" type="button" data-open-game>🎮 Relaxing games</button></div>
   </header>
   <main class="app-shell">
     <section class="welcome" aria-labelledby="welcome-title">
-      <div><span class="eyebrow">NO SCORES. NO PRESSURE.</span><h1 id="welcome-title">Take a breath.<br><span>We’ll figure it out.</span></h1><p>Ask about school, a tough moment, organizing your work, or anything that is on your mind. Your coach will listen and help you find one doable next step.</p></div>
+      <div><span class="eyebrow">GO AT YOUR OWN PACE</span><h1 id="welcome-title">Take a breath.<br><span>We’ll figure it out.</span></h1><p>Ask about school, a tough moment, organizing your work, or anything that is on your mind. Your coach will listen and help you find one doable next step.</p></div>
       <div class="breath-card" aria-label="A gentle breathing guide"><div class="breath-orb"><span>Breathe</span></div><p>Follow the circle: breathe in slowly, then breathe out.</p></div>
     </section>
     <nav class="view-tabs" aria-label="Choose an activity">
@@ -47,10 +47,13 @@
     <section class="view" id="calmView" data-view-panel="calm" hidden>
       <div class="puzzle-hub" id="puzzleHub">
         <div class="game-hub-heading"><span class="eyebrow">LEARN OR TAKE A BREAK</span><h2>Choose what feels good.</h2><p>Try a school quest with tutor hints, explore Hero Wars, or take a gentle, untimed puzzle break.</p><p class="learning-level" id="learningLevel" role="status">Level 1 · 0 points · 50 to next level</p></div>
+        <section class="project-hub mood-hub" aria-labelledby="moodTitle"><span class="eyebrow">A GENTLE CHECK-IN</span><h2 id="moodTitle">How are you feeling?</h2><p>You can choose a word, then try three slow breaths. Your choice stays in this tab.</p><div class="mood-choices" role="group" aria-label="Choose how you feel"><button type="button" data-mood="okay">Okay</button><button type="button" data-mood="stressed">Stressed</button><button type="button" data-mood="tired">Tired</button></div><div class="breath-dots" aria-hidden="true"><span></span><span></span><span></span></div><button class="secondary-button" id="breathStep" type="button">Take a slow breath</button><p id="moodStatus" role="status">No need to choose a feeling before taking a breath.</p></section>
         <section class="quest-hub" aria-labelledby="questTitle">
-          <div class="quest-heading"><span class="eyebrow">LEARN AS YOU PLAY</span><h2 id="questTitle">Tutor quests</h2><p>Pick a short school challenge, try an answer, and ask for a hint. Live AI hints need an API key; built-in hints work offline.</p></div>
+          <div class="quest-heading"><span class="eyebrow">LEARN AS YOU PLAY</span><h2 id="questTitle">Tutor quests</h2><p>Pick a short school challenge, try an answer, and ask for a hint. Live AI hints use the connected coach; built-in hints work offline.</p></div>
+          <label class="quest-filter" for="questSubjectFilter">Choose your next subject <select id="questSubjectFilter"><option value="all">All subjects</option><option value="math">Math</option><option value="science">Science</option><option value="english">English</option><option value="history">History</option></select></label>
           <div class="quest-list" id="questList"></div>
         </section>
+        <section class="project-hub" aria-labelledby="questLogTitle"><span class="eyebrow">YOUR PROGRESS</span><h2 id="questLogTitle">Quest log</h2><p>See what you have finished and what is still left in this tab.</p><ul class="quest-log" id="questLog"></ul></section>
         <section class="project-hub" aria-labelledby="projectQuestTitle">
           <span class="eyebrow">MAKE A BIG TASK SMALLER</span><h2 id="projectQuestTitle">My project quest</h2>
           <p>Big project? You only need one tiny first move. Each finished station earns 10 points, with no timer or pressure.</p>
@@ -101,7 +104,7 @@
         <div id="roleplayMessages" class="roleplay-messages" role="log" aria-live="polite"></div>
         <form id="roleplayForm" class="roleplay-form"><label for="roleplayInput">What would you say?</label><textarea id="roleplayInput" maxlength="500" required rows="3" placeholder="Could we decide who will do each part?"></textarea><button class="primary-button" id="roleplaySend" type="submit">Say it</button></form>
         <p id="roleplayFinish" class="project-finish" hidden>🌟 Practice complete. You made room for a respectful conversation. You can try again or talk to a trusted adult or teacher if your group needs help.</p>
-        <button class="secondary-button" id="roleplayReset" type="button">Try a new situation</button>
+        <div class="quest-actions"><button class="secondary-button" id="roleplayReplay" type="button">Replay this situation</button><button class="secondary-button" id="roleplayReset" type="button">Try a new situation</button></div>
         <p class="privacy-note">Use made-up names only. Live AI responses need an API key; adaptive practice replies work offline and are labeled in the chat.</p>
       </section>
       <div class="game-stage" id="gameStage" hidden>
@@ -126,9 +129,9 @@
   </main>
   <dialog id="safetyDialog" class="safety-dialog">
     <div class="safety-icon">♥</div><h2>Your safety comes first.</h2><p>Please tell a trusted adult who can stay with you. In the U.S., call or text <strong>988</strong> for free, confidential support. If you or someone else is in immediate danger, call 911.</p>
-    <div class="safety-actions"><a class="primary-button" href="tel:988">Call 988</a><button id="closeSafety" type="button">Close</button></div><small>School's Helper is not an emergency service or a replacement for a counselor.</small>
+    <div class="safety-actions"><a class="primary-button" href="tel:988">Call 988</a><a class="secondary-button" href="sms:988">Text 988</a><a class="secondary-button" href="tel:911">Call 911</a><button id="closeSafety" type="button">Close</button></div><small>School's Helper is not an emergency service or a replacement for a counselor.</small>
   </dialog>
   <div class="toast" id="toast" role="status"></div>
-  <script defer src="app.js?v=22"></script>
+  <script defer src="app.js?v=23"></script>
 </body>
 </html>

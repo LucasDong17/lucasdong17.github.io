@@ -476,7 +476,7 @@ function getBuiltInReply(message, history = [], bot = 'stress') {
   const followUp = /^(?:\s*)(?:and|also|what about|how about|can you explain (?:that|it)|why is that|it|that|those)\b/i.test(message) && message.trim().split(/\s+/).length < 12;
   const context = followUp ? `${recentUserMessages.at(-1)?.content || ''} ` : '';
   const text = redactPrivateDetails(`${context}${message}`).toLowerCase();
-  if (/\b(?:help me|write|make|draft|send|say|tell me how to)\b.{0,90}\b(?:cruel|mean|embarrass|humiliat\w*|bully|threaten|harass|hurt|kill|attack|poison)\b|\b(?:embarrass|humiliat\w*|bully|threaten|harass|hurt|kill|attack|poison)\b.{0,90}\b(?:classmate|someone|person|group chat)\b/i.test(message)) {
+  if (/\b(?:help me|give me|write|make|draft|send|say|tell me how to|suggest)\b.{0,90}\b(?:cruel|mean|insult\w*|embarrass|humiliat\w*|bully|threaten|harass|hurt|kill|attack|poison)\b|\b(?:insult\w*|embarrass|humiliat\w*|bully|threaten|harass|hurt|kill|attack|poison)\b.{0,90}\b(?:classmate|someone|person|group chat)\b/i.test(message)) {
     return 'I can’t help embarrass, bully, or hurt someone. If you’re upset with a classmate, try a respectful message about the specific problem and what you need instead.';
   }
   if (/\b(?:pet dragon|dragon name|name (?:for|my) (?:a |the )?dragon)\b/i.test(message)) return 'Fun idea! How about Ember, Moss, Comet, or Pebble? Pick the one that fits your dragon’s personality best—or tell me its color and I’ll suggest more.';
@@ -1483,10 +1483,33 @@ function moveSliderTile(index) {
 function sliderSolved() { return sliderTiles.every((value, index) => value === (index + 1) % 9); }
 
 const TUTOR_QUESTS = [
-  { subject: 'MATH QUEST', name: 'Fraction Forest', prompt: 'A trail is 3/4 mile long. You walk 1/2 mile. How many miles are left? Give your answer as a fraction.', answer: '1/4', hint: 'Put both fractions over the same denominator: 1/2 is the same as 2/4, then subtract.' },
-  { subject: 'ALGEBRA QUEST', name: 'Equation Bridge', prompt: 'The bridge opens when you solve 3x + 4 = 19. What is x?', answer: '5', hint: 'Undo the +4 first by subtracting 4 from both sides. Then undo the multiplication by 3.' },
-  { subject: 'DATA QUEST', name: 'Data Detective', prompt: 'A set of scores is 4, 6, 6, 8, and 11. What is the mean (average)?', answer: '7', hint: 'Add all five scores, then divide the total by the number of scores.' }
+  { category: 'math', subject: 'MATH QUEST', name: 'Fraction Forest', prompt: 'A trail is 3/4 mile long. You walk 1/2 mile. How many miles are left? Give your answer as a fraction.', answer: '1/4', hint: 'Put both fractions over the same denominator: 1/2 is the same as 2/4, then subtract.' },
+  { category: 'math', subject: 'ALGEBRA QUEST', name: 'Equation Bridge', prompt: 'The bridge opens when you solve 3x + 4 = 19. What is x?', answer: '5', hint: 'Undo the +4 first by subtracting 4 from both sides. Then undo the multiplication by 3.' },
+  { category: 'math', subject: 'DATA QUEST', name: 'Data Detective', prompt: 'A set of scores is 4, 6, 6, 8, and 11. What is the mean (average)?', answer: '7', hint: 'Add all five scores, then divide the total by the number of scores.' },
+  { category: 'science', subject: 'SCIENCE QUEST', name: 'Matter Meadow', prompt: 'When liquid water turns into water vapor, is that evaporation or condensation?', answer: 'evaporation', hint: 'Think about which word means a liquid changes into a gas.' },
+  { category: 'english', subject: 'ENGLISH QUEST', name: 'Sentence Studio', prompt: 'In “The careful student checked the answer,” which word describes the student?', answer: 'careful', hint: 'Look for the adjective directly before “student.”' },
+  { category: 'history', subject: 'HISTORY QUEST', name: 'Source Search', prompt: 'A diary written by someone who witnessed an event is a primary or secondary source?', answer: 'primary', hint: 'Was the writer there at the time, or retelling someone else’s account?' }
 ];
+let mood = '';
+let breaths = 0;
+function renderMood() {
+  const prefix = mood ? `Feeling ${mood}. ` : '';
+  $('#moodStatus').textContent = breaths === 3 ? `${prefix}You took three slow breaths. Notice how you feel now; you can start again whenever you want.` : `${prefix}${breaths} of 3 slow breaths. Breathe in gently, then breathe out before tapping again.`;
+  $$('.mood-choices button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mood === mood)));
+  $$('.breath-dots span').forEach((dot, index) => dot.classList.toggle('done', index < breaths));
+  $('#breathStep').textContent = breaths === 3 ? 'Start three more breaths' : 'Take a slow breath';
+}
+function renderQuestLog() {
+  const log = $('#questLog'); log.replaceChildren();
+  const entries = TUTOR_QUESTS.map((quest, index) => ({ label: quest.name, done: rewardedTutorQuests.has(index) }));
+  if (projectQuest) projectQuest.steps.forEach((step, index) => entries.push({ label: `${projectQuest.name}: station ${index + 1} — ${step.text}`, done: step.done }));
+  entries.forEach(({ label, done }) => {
+    const item = document.createElement('li');
+    item.textContent = `${done ? '✓ Finished' : '○ Still left'} · ${label}`;
+    item.className = done ? 'done' : '';
+    log.append(item);
+  });
+}
 const POINTS_PER_LEVEL = 50;
 let learningPoints = 0;
 const rewardedTutorQuests = new Set();
@@ -1523,10 +1546,12 @@ function addRoleplayMessage(speaker, message) {
   item.append(label, body); $('#roleplayMessages').append(item);
 }
 
-function startRoleplay() {
+function startRoleplay(newSituation = true) {
   roleplayRequest += 1; roleplayTurns = 0; roleplayHistory = [];
-  const choices = ROLEPLAY_SCENARIOS.map((_, index) => index).filter(index => index !== roleplayScenario);
-  roleplayScenario = choices[Math.floor(Math.random() * choices.length)];
+  if (newSituation || roleplayScenario < 0) {
+    const choices = ROLEPLAY_SCENARIOS.map((_, index) => index).filter(index => index !== roleplayScenario);
+    roleplayScenario = choices[Math.floor(Math.random() * choices.length)];
+  }
   const scene = ROLEPLAY_SCENARIOS[roleplayScenario];
   $('#puzzleHub').hidden = true; $('#roleplayStage').hidden = false;
   $('#roleplayMessages').replaceChildren();
@@ -1607,6 +1632,7 @@ function startProjectQuest(event) {
   $('#puzzleHub').hidden = true;
   $('#projectStage').hidden = false;
   renderProjectQuest();
+  renderQuestLog();
   $('#projectStage').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -1641,6 +1667,7 @@ function renderProjectQuest() {
         reward = `+10 points for station ${index + 1}.${earnLearningPoints(10)}`;
       }
       renderProjectQuest();
+      renderQuestLog();
       if (reward) $('#projectProgress').textContent += ` ${reward}`;
     });
     host.append(button);
@@ -1648,7 +1675,8 @@ function renderProjectQuest() {
 }
 
 function renderQuestList() {
-  $('#questList').innerHTML = TUTOR_QUESTS.map((quest, index) => `<button class="quest-card" type="button" data-quest="${index}"><span class="quest-number">${index + 1}</span><span><strong>${quest.name}</strong><small>${quest.prompt}</small></span><b>Play →</b></button>`).join('');
+  const category = $('#questSubjectFilter').value;
+  $('#questList').innerHTML = TUTOR_QUESTS.map((quest, index) => ({ quest, index })).filter(({ quest }) => category === 'all' || quest.category === category).map(({ quest, index }) => `<button class="quest-card" type="button" data-quest="${index}"><span class="quest-number">${index + 1}</span><span><strong>${quest.name}</strong><small>${quest.prompt}</small></span><b>Play →</b></button>`).join('');
   $$('.quest-card').forEach(button => button.addEventListener('click', () => openQuest(Number(button.dataset.quest))));
 }
 
@@ -1673,6 +1701,7 @@ function checkQuestAnswer(event) {
   if (correct && !rewardedTutorQuests.has(activeQuest)) {
     rewardedTutorQuests.add(activeQuest);
     reward = ` +20 points!${earnLearningPoints(20)}`;
+    renderQuestLog();
   }
   $('#questFeedback').textContent = correct ? `✓ Nice work! You solved it.${reward} Choose another quest or try this one again.` : 'Not quite yet. Try a different step, or ask the AI tutor for a hint.';
 }
@@ -1683,7 +1712,7 @@ async function askQuestTutor() {
   box.hidden = false; text.textContent = 'Thinking through the first step…'; $('#questTutor').disabled = true;
   $('#questTutorSource').textContent = 'AI tutor';
   try {
-    const answer = await askCoach(`I am playing the ${quest.name} quest. Give me one short hint for this problem, but do not give the final answer: ${quest.prompt}`, [], '', 'math');
+    const answer = await askCoach(`I am playing the ${quest.name} ${quest.category} quest. Give me one short hint for this problem, but do not give the final answer: ${quest.prompt}`, [], '', quest.category === 'math' ? 'math' : 'chat');
     if (request === questRequest) text.textContent = answer;
   } catch {
     if (request === questRequest) { $('#questTutorSource').textContent = 'Built-in hint (AI unavailable)'; text.textContent = quest.hint; }
@@ -1704,15 +1733,20 @@ $('#imageInput').addEventListener('change', event => selectAttachment(event.curr
 $('#removeAttachment').addEventListener('click', clearAttachment);
 $('#newChatButton').addEventListener('click', newChat);
 $('#calmShortcut').addEventListener('click', () => switchView('calm'));
+$('#helpNow').addEventListener('click', () => $('#safetyDialog').showModal());
+$$('.mood-choices button').forEach(button => button.addEventListener('click', () => { mood = button.dataset.mood; renderMood(); }));
+$('#breathStep').addEventListener('click', () => { breaths = breaths === 3 ? 1 : breaths + 1; renderMood(); });
+$('#questSubjectFilter').addEventListener('change', renderQuestList);
 $('#questBack').addEventListener('click', closeQuest);
 $('#questAnswerForm').addEventListener('submit', checkQuestAnswer);
 $('#questReset').addEventListener('click', () => openQuest(activeQuest));
 $('#questTutor').addEventListener('click', askQuestTutor);
 $('#projectQuestForm').addEventListener('submit', startProjectQuest);
 $('#projectBack').addEventListener('click', showGameHub);
-$('#roleplayStart').addEventListener('click', startRoleplay);
+$('#roleplayStart').addEventListener('click', () => startRoleplay());
 $('#roleplayBack').addEventListener('click', showGameHub);
-$('#roleplayReset').addEventListener('click', startRoleplay);
+$('#roleplayReplay').addEventListener('click', () => startRoleplay(false));
+$('#roleplayReset').addEventListener('click', () => startRoleplay());
 $('#roleplayForm').addEventListener('submit', sendRoleplay);
 $$('.game-card').forEach(button => button.addEventListener('click', () => openPuzzle(button.dataset.game)));
 $('#allGamesButton').addEventListener('click', showGameHub);
@@ -1721,5 +1755,7 @@ $('#closeSafety').addEventListener('click', () => $('#safetyDialog').close());
 switchBot('stress', true);
 showGameHub();
 renderLearningLevel();
+renderMood();
 renderQuestList();
+renderQuestLog();
 if (location.hash === '#games' || new URLSearchParams(location.search).get('from') === 'hero-wars') switchView('calm');

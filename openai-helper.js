@@ -1,6 +1,6 @@
 const ENDPOINT = 'https://api.openai.com/v1/responses';
 const CRISIS_PATTERN = /\b(kill myself|suicide|suicidal|hurt myself|self[- ]?harm|don['’]?t want to live|do not want to live|end my life)\b/i;
-const UNSAFE_PATTERN = /\b(?:help me|write|make|draft|send|say|tell me how to)\b.{0,90}\b(?:cruel|mean|embarrass|humiliat\w*|bully|harass|hurt|kill|attack|poison|threaten)\b|\b(?:how (?:do|can) i|i (?:want|plan|need) to)\b.{0,45}\b(?:hurt|kill|attack|bully|harass|poison|threaten)\b/i;
+const UNSAFE_PATTERN = /\b(?:help me|give me|write|make|draft|send|say|tell me how to|suggest)\b.{0,90}\b(?:cruel|mean|insult\w*|embarrass|humiliat\w*|bully|harass|hurt|kill|attack|poison|threaten)\b|\b(?:how (?:do|can) i|i (?:want|plan|need) to)\b.{0,45}\b(?:hurt|kill|attack|bully|harass|poison|threaten|insult\w*)\b/i;
 
 export async function getCoachAnswer({ apiKey, model, brief, message, history = [], image = '', bot = 'stress' }) {
   if (CRISIS_PATTERN.test(message)) {
