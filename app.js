@@ -1487,6 +1487,21 @@ const TUTOR_QUESTS = [
   { subject: 'ALGEBRA QUEST', name: 'Equation Bridge', prompt: 'The bridge opens when you solve 3x + 4 = 19. What is x?', answer: '5', hint: 'Undo the +4 first by subtracting 4 from both sides. Then undo the multiplication by 3.' },
   { subject: 'DATA QUEST', name: 'Data Detective', prompt: 'A set of scores is 4, 6, 6, 8, and 11. What is the mean (average)?', answer: '7', hint: 'Add all five scores, then divide the total by the number of scores.' }
 ];
+const POINTS_PER_LEVEL = 50;
+let learningPoints = 0;
+const rewardedTutorQuests = new Set();
+function renderLearningLevel() {
+  const level = Math.floor(learningPoints / POINTS_PER_LEVEL) + 1;
+  const remaining = POINTS_PER_LEVEL - learningPoints % POINTS_PER_LEVEL;
+  $('#learningLevel').textContent = `Level ${level} · ${learningPoints} points · ${remaining} to next level`;
+}
+function earnLearningPoints(amount) {
+  const oldLevel = Math.floor(learningPoints / POINTS_PER_LEVEL) + 1;
+  learningPoints += amount;
+  renderLearningLevel();
+  const newLevel = Math.floor(learningPoints / POINTS_PER_LEVEL) + 1;
+  return newLevel > oldLevel ? ` You reached Level ${newLevel}!` : '';
+}
 let activeQuest = null;
 let questRequest = 0;
 let projectQuest = null;
@@ -1588,7 +1603,7 @@ function startProjectQuest(event) {
   const name = $('#projectName').value.trim();
   if (!name) return;
   const kind = $('#projectKind').value;
-  projectQuest = { name, steps: PROJECT_STATIONS[kind].map(text => ({ text, done: false })) };
+  projectQuest = { name, steps: PROJECT_STATIONS[kind].map(text => ({ text, done: false, rewarded: false })) };
   $('#puzzleHub').hidden = true;
   $('#projectStage').hidden = false;
   renderProjectQuest();
@@ -1618,7 +1633,16 @@ function renderProjectQuest() {
     const badge = document.createElement('span'); badge.textContent = step.done ? '✓' : String(index + 1);
     const copy = document.createElement('span'); copy.textContent = step.text;
     button.append(badge, copy);
-    button.addEventListener('click', () => { step.done = !step.done; renderProjectQuest(); });
+    button.addEventListener('click', () => {
+      step.done = !step.done;
+      let reward = '';
+      if (step.done && !step.rewarded) {
+        step.rewarded = true;
+        reward = `+10 points for station ${index + 1}.${earnLearningPoints(10)}`;
+      }
+      renderProjectQuest();
+      if (reward) $('#projectProgress').textContent += ` ${reward}`;
+    });
     host.append(button);
   });
 }
@@ -1645,7 +1669,12 @@ function checkQuestAnswer(event) {
   event.preventDefault(); if (activeQuest === null) return;
   const quest = TUTOR_QUESTS[activeQuest]; const correct = normalizeQuestAnswer($('#questAnswer').value) === normalizeQuestAnswer(quest.answer);
   $('#questFeedback').className = `quest-feedback ${correct ? 'correct' : 'try-again'}`;
-  $('#questFeedback').textContent = correct ? '✓ Nice work! You solved it. Choose another quest or try this one again.' : 'Not quite yet. Try a different step, or ask the AI tutor for a hint.';
+  let reward = '';
+  if (correct && !rewardedTutorQuests.has(activeQuest)) {
+    rewardedTutorQuests.add(activeQuest);
+    reward = ` +20 points!${earnLearningPoints(20)}`;
+  }
+  $('#questFeedback').textContent = correct ? `✓ Nice work! You solved it.${reward} Choose another quest or try this one again.` : 'Not quite yet. Try a different step, or ask the AI tutor for a hint.';
 }
 async function askQuestTutor() {
   if (activeQuest === null) return;
@@ -1691,5 +1720,6 @@ $('#resetGame').addEventListener('click', resetActiveGame);
 $('#closeSafety').addEventListener('click', () => $('#safetyDialog').close());
 switchBot('stress', true);
 showGameHub();
+renderLearningLevel();
 renderQuestList();
 if (location.hash === '#games' || new URLSearchParams(location.search).get('from') === 'hero-wars') switchView('calm');
