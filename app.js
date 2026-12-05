@@ -491,7 +491,8 @@ function getBuiltInReply(message, history = [], bot = 'stress') {
 
   const subject = findFirst(text, [
     ['math', /\b(math|algebra|geometry|fraction|equation|calculus)\b/],
-    ['science', /\b(science|biology|chemistry|physics|experiment)\b/],
+    ['chemistry', /\bchemistry\b/],
+    ['science', /\b(science|biology|physics|experiment)\b/],
     ['English', /\b(english|essay|writing|reading|book report)\b/],
     ['history', /\b(history|social studies|civics)\b/],
     ['a presentation', /\b(presentation|speech|public speaking)\b/]
@@ -612,7 +613,7 @@ function buildSchoolPlan({ subject, task, concept, deadline, feeling }) {
   else if (task === 'test' && subject === 'math') action = 'Choose one problem type, work one example without notes, and mark the exact step where you get stuck.';
   else if (task === 'test') action = 'Close your notes and write five things you remember. Check them, then review only the gaps.';
   else if (subject === 'math') action = 'Pick one example problem and write what you know, what you need to find, and the first operation you might try.';
-  else if (subject === 'science') action = 'Write the idea in your own words, draw a tiny diagram, and make one question about the part that is unclear.';
+  else if (subject === 'science' || subject === 'chemistry') action = 'Write the idea in your own words, draw a tiny diagram, and make one question about the part that is unclear.';
   else action = 'Open the directions, underline the action words, and write the smallest step you can finish in ten minutes.';
   const timing = urgent ? 'Since the deadline is close, use one focused 15-minute round, then ask a teacher, classmate, or trusted adult about the biggest blocker.' : 'Try one ten-minute round, pause, and decide the next small step.';
   const energy = feeling === 'tired' ? ' Because your energy is low, aim for a useful draft—not perfect work.' : '';

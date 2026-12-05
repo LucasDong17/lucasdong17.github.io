@@ -9,7 +9,7 @@ const ROOT = fileURLToPath(new URL('.', import.meta.url));
 const env = await loadEnv(join(ROOT, '.env'));
 for (const name of ['KEYGEN_URL', 'KEYGEN_TOKEN']) if (!process.env[name] && env[name]) process.env[name] = env[name];
 const PORT = Number(env.PORT || 3000);
-const MODEL = 'gpt-6-luna';
+const MODEL = 'gpt-5.6-luna';
 const BRIEF = await readFile(join(ROOT, 'BRIEF.md'), 'utf8');
 const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json; charset=utf-8', '.svg':'image/svg+xml' };
 

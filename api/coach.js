@@ -18,7 +18,7 @@ export default async function handler(request, response) {
   }) : [];
   if (!message) return response.status(400).json({ message: 'Ask the coach a short question.' });
   try {
-    const options = { model: 'gpt-6-luna', brief: await brief, message, history, image, bot };
+    const options = { model: 'gpt-5.6-luna', brief: await brief, message, history, image, bot };
     let answer;
     try {
       answer = await getCoachAnswer({ ...options, apiKey: await getKey() });

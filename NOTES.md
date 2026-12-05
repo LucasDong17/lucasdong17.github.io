@@ -6,13 +6,13 @@
 2. Start the project with: `node server.js`
 3. Open `http://localhost:3000`.
 
-The AI connects through the server's `getKey()` function and uses `gpt-6-luna`.
+The AI connects through the server's `getKey()` function and uses `gpt-5.6-luna`.
 
 ## Put it online with Vercel
 
 1. Import this GitHub repository as a Vercel project. Keep the project root at the repository root. `vercel.json` selects the **Other** framework and serves the existing files from `.` with no build command.
 2. In Vercel Project Settings → Environment Variables, add `KEYGEN_URL` and `KEYGEN_TOKEN` for the environments you deploy. Redeploy after saving them. Do not add these values to GitHub, browser code, or `vercel.json`.
-3. Vercel runs `api/coach.js` for `/api/coach`. The browser sends its question there. The function sends a POST to `KEYGEN_URL/api/lookup-key` with `Authorization: Bearer <KEYGEN_TOKEN>`, caches the returned `apiKey` until `expiresAt`, and uses it for the OpenAI request. It refreshes the key once if OpenAI rejects it. The key and token remain on the server. The model online is `gpt-6-luna`.
+3. Vercel runs `api/coach.js` for `/api/coach`. The browser sends its question there. The function sends a POST to `KEYGEN_URL/api/lookup-key` with `Authorization: Bearer <KEYGEN_TOKEN>`, caches the returned `apiKey` until `expiresAt`, and uses it for the OpenAI request. It refreshes the key once if OpenAI rejects it. The key and token remain on the server. The model online is `gpt-5.6-luna`.
 
 No other Vercel setting is needed. The local `node server.js` helper uses the same MindDo settings in the ignored `.env` file. `.env` remains in `.gitignore`.
 
