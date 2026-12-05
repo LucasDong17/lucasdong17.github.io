@@ -8,6 +8,14 @@
 
 The AI model is `gpt-5-mini` by default. You can change it with `OPENAI_MODEL` in `.env`.
 
+## Put it online with Vercel
+
+1. Import this GitHub repository as a Vercel project. Keep the project root at the repository root. `vercel.json` selects the **Other** framework and serves the existing files from `.` with no build command.
+2. In Vercel Project Settings → Environment Variables, add `KEYGEN_URL` and `KEYGEN_TOKEN` for the environments you deploy. Redeploy after saving them. Do not add these values to GitHub, browser code, or `vercel.json`.
+3. Vercel runs `api/coach.js` for `/api/coach`. The browser sends its question there. The function calls `KEYGEN_URL` with `Authorization: Bearer <KEYGEN_TOKEN>`, expects JSON containing `key` (also accepts `apiKey` or `api_key`), and uses that key for the OpenAI request. The key and token remain on the server. The model online is `gpt-5-mini`.
+
+No other Vercel setting is needed. The local `node server.js` helper still uses `OPENAI_API_KEY` in the ignored `.env` file. `.env` remains in `.gitignore`.
+
 ## Current version
 
 - A three-turn group-member role-play level lets students practice different project conversations. “Try a new situation” randomly chooses a different scene from the current one. It uses a dedicated AI role-play mode when connected and clearly labeled, message-aware offline replies otherwise; there are no scores or penalties.
