@@ -3,11 +3,13 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getCoachAnswer } from './openai-helper.js';
+import { getKey } from './keygen.js';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 const env = await loadEnv(join(ROOT, '.env'));
+for (const name of ['KEYGEN_URL', 'KEYGEN_TOKEN']) if (!process.env[name] && env[name]) process.env[name] = env[name];
 const PORT = Number(env.PORT || 3000);
-const MODEL = env.OPENAI_MODEL || 'gpt-5-mini';
+const MODEL = 'gpt-6-luna';
 const BRIEF = await readFile(join(ROOT, 'BRIEF.md'), 'utf8');
 const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json; charset=utf-8', '.svg':'image/svg+xml' };
 
@@ -40,13 +42,17 @@ async function handleCoach(request, response) {
     return role && content ? [{ role, content }] : [];
   }) : [];
   if (!message) return json(response, 400, { message: 'Ask the coach a short question.' });
-  if (!env.OPENAI_API_KEY) return json(response, 503, { message: 'The coach is not connected yet. Please check the API key in .env and restart.' });
-
   try {
-    const answer = await getCoachAnswer({ apiKey: env.OPENAI_API_KEY, model: MODEL, brief: BRIEF, message, history, image, bot });
+    const options = { model: MODEL, brief: BRIEF, message, history, image, bot };
+    let answer;
+    try { answer = await getCoachAnswer({ ...options, apiKey: await getKey() }); }
+    catch (error) {
+      if (error.status !== 401) throw error;
+      answer = await getCoachAnswer({ ...options, apiKey: await getKey(true) });
+    }
     json(response, 200, { answer });
-  } catch {
-    json(response, 502, { message: 'Please check the API key and internet connection, then try again.' });
+  } catch (error) {
+    json(response, 502, { message: error.message || 'Please check the internet connection, then try again.' });
   }
 }
 
@@ -78,5 +84,5 @@ function json(response, status, value) {
 
 server.listen(PORT, '::', () => {
   console.log(`School's Helper is running at http://localhost:${PORT}`);
-  if (!env.OPENAI_API_KEY) console.log('AI is in setup mode: add OPENAI_API_KEY to .env and restart.');
+  if (!process.env.KEYGEN_URL || !process.env.KEYGEN_TOKEN) console.log('AI is in setup mode: add KEYGEN_URL and KEYGEN_TOKEN to .env and restart.');
 });

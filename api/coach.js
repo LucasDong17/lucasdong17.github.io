@@ -1,21 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { getCoachAnswer } from '../openai-helper.js';
+import { getKey } from '../keygen.js';
 
 const brief = readFile(new URL('../BRIEF.md', import.meta.url), 'utf8');
-
-async function getKey() {
-  const { KEYGEN_URL, KEYGEN_TOKEN } = process.env;
-  if (!KEYGEN_URL || !KEYGEN_TOKEN) throw new Error('Key service is not configured.');
-  const response = await fetch(KEYGEN_URL, {
-    headers: { Authorization: `Bearer ${KEYGEN_TOKEN}` },
-    signal: AbortSignal.timeout(10000)
-  });
-  if (!response.ok) throw new Error('Key service did not provide a key.');
-  const data = await response.json();
-  const key = data.key ?? data.apiKey ?? data.api_key;
-  if (typeof key !== 'string' || !key.trim()) throw new Error('Key service returned no key.');
-  return key.trim();
-}
 
 export default async function handler(request, response) {
   response.setHeader('Cache-Control', 'no-store');
@@ -31,9 +18,16 @@ export default async function handler(request, response) {
   }) : [];
   if (!message) return response.status(400).json({ message: 'Ask the coach a short question.' });
   try {
-    const answer = await getCoachAnswer({ apiKey: await getKey(), model: 'gpt-5-mini', brief: await brief, message, history, image, bot });
+    const options = { model: 'gpt-6-luna', brief: await brief, message, history, image, bot };
+    let answer;
+    try {
+      answer = await getCoachAnswer({ ...options, apiKey: await getKey() });
+    } catch (error) {
+      if (error.status !== 401) throw error;
+      answer = await getCoachAnswer({ ...options, apiKey: await getKey(true) });
+    }
     return response.status(200).json({ answer });
-  } catch {
-    return response.status(502).json({ message: 'The live coach is unavailable. Please try again in a moment.' });
+  } catch (error) {
+    return response.status(502).json({ message: error.message || 'The live coach is unavailable. Please check the internet connection.' });
   }
 }

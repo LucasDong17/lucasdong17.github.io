@@ -2,19 +2,19 @@
 
 ## Run it
 
-1. Copy `.env.example` to `.env` and put your OpenAI API key after `OPENAI_API_KEY=`.
+1. Copy `.env.example` to `.env` and fill in your MindDo `KEYGEN_URL` and `KEYGEN_TOKEN` there.
 2. Start the project with: `node server.js`
 3. Open `http://localhost:3000`.
 
-The AI model is `gpt-5-mini` by default. You can change it with `OPENAI_MODEL` in `.env`.
+The AI connects through the server's `getKey()` function and uses `gpt-6-luna`.
 
 ## Put it online with Vercel
 
 1. Import this GitHub repository as a Vercel project. Keep the project root at the repository root. `vercel.json` selects the **Other** framework and serves the existing files from `.` with no build command.
 2. In Vercel Project Settings → Environment Variables, add `KEYGEN_URL` and `KEYGEN_TOKEN` for the environments you deploy. Redeploy after saving them. Do not add these values to GitHub, browser code, or `vercel.json`.
-3. Vercel runs `api/coach.js` for `/api/coach`. The browser sends its question there. The function calls `KEYGEN_URL` with `Authorization: Bearer <KEYGEN_TOKEN>`, expects JSON containing `key` (also accepts `apiKey` or `api_key`), and uses that key for the OpenAI request. The key and token remain on the server. The model online is `gpt-5-mini`.
+3. Vercel runs `api/coach.js` for `/api/coach`. The browser sends its question there. The function sends a POST to `KEYGEN_URL/api/lookup-key` with `Authorization: Bearer <KEYGEN_TOKEN>`, caches the returned `apiKey` until `expiresAt`, and uses it for the OpenAI request. It refreshes the key once if OpenAI rejects it. The key and token remain on the server. The model online is `gpt-6-luna`.
 
-No other Vercel setting is needed. The local `node server.js` helper still uses `OPENAI_API_KEY` in the ignored `.env` file. `.env` remains in `.gitignore`.
+No other Vercel setting is needed. The local `node server.js` helper uses the same MindDo settings in the ignored `.env` file. `.env` remains in `.gitignore`.
 
 ## Current version
 
@@ -27,7 +27,7 @@ No other Vercel setting is needed. The local `node server.js` helper still uses 
 - Warm suggested prompts, clear privacy reminders, and a breathing guide.
 - Game hub with the full-screen Hero Wars: Mossvale — Wildfront adventure plus Soft Matches, Water Sort, and Cozy Slider. The relaxing puzzles are untimed and have no score, lives, or failure state.
 - Keyboard, mouse, and touch controls.
-- Real OpenAI Responses API calls through a local Node server; the API key never enters browser code.
+- Real OpenAI Responses API calls through a local Node server or Vercel function; the API key never enters browser code.
 - The full AI instructions in `BRIEF.md` are sent as system instructions on every request.
 - Crisis-language and unsafe-request guardrails in both the browser and server.
 - Friendly error handling when the key or internet connection is unavailable.

@@ -26,7 +26,11 @@ export async function getCoachAnswer({ apiKey, model, brief, message, history = 
     body: JSON.stringify({ model, instructions, input, max_output_tokens: 320, store: false })
   });
   const data = await response.json();
-  if (!response.ok) throw new Error(data?.error?.message || `OpenAI request failed (${response.status})`);
+  if (!response.ok) {
+    const error = new Error(data?.error?.message || `OpenAI request failed (${response.status})`);
+    error.status = response.status;
+    throw error;
+  }
 
   const answer = data.output_text || data.output?.flatMap(item => item.content || []).find(item => item.type === 'output_text')?.text;
   if (!answer) throw new Error('The AI returned no text.');
