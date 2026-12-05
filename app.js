@@ -4,8 +4,9 @@ const ROLEPLAY_UNSAFE_PATTERN = /\b(hurt|kill|attack|bully|harass|threaten|poiso
 function isCrisisMessage(message) { return CRISIS_PATTERN.test(message); }
 
 async function askCoach(message, history = [], image = '', bot = 'stress') {
+  if (location.protocol === 'file:') throw new Error('This page is open as a file. Use the online site or start the local server.');
   const controller = typeof AbortController === 'undefined' ? null : new AbortController();
-  const timeout = controller ? setTimeout(() => controller.abort(), 12000) : null;
+  const timeout = controller ? setTimeout(() => controller.abort(), 35000) : null;
   let response;
   try {
     const options = {
@@ -17,7 +18,7 @@ async function askCoach(message, history = [], image = '', bot = 'stress') {
     response = await fetch(new URL('api/coach', document.baseURI), options);
   } catch (error) {
     if (error.name === 'AbortError') throw new Error('The live coach took too long to answer.');
-    throw new Error('The live coach is not connected right now.');
+    throw new Error('The live coach could not be reached this time.');
   } finally {
     if (timeout) clearTimeout(timeout);
   }
@@ -194,7 +195,8 @@ async function sendMessage(text) {
       else answer = 'I could not read the math clearly enough to solve it without guessing. You did nothing wrong—screenshots can be tricky. Try cropping closer to the problem, use brighter lighting, or type the equation you can see. We’ll take it one step at a time.';
     } else answer = getBuiltInReply(message, messages, botAtSend);
     pending.remove();
-    const notice = `${fallbackNoticeShown[botAtSend] ? '' : 'I’m using built-in support mode because the live AI is not connected. '}${imageNotice}`;
+    const reason = location.protocol === 'file:' ? 'This file cannot reach the AI. Open the online site above, or run node server.js and use http://localhost:3000. ' : 'The live AI did not answer this time, so I’m using built-in support. You can try again. ';
+    const notice = `${fallbackNoticeShown[botAtSend] ? '' : reason}${imageNotice}`;
     addMessage('assistant', answer, false, notice);
     fallbackNoticeShown[botAtSend] = true;
     messages.push({ role: 'user', content: message, image }, { role: 'assistant', content: mathSolutionToText(answer), display: answer });
@@ -1758,4 +1760,5 @@ renderLearningLevel();
 renderMood();
 renderQuestList();
 renderQuestLog();
+if (location.protocol === 'file:') $('#fileNotice').hidden = false;
 if (location.hash === '#games' || new URLSearchParams(location.search).get('from') === 'hero-wars') switchView('calm');

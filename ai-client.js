@@ -4,7 +4,7 @@ export function isCrisisMessage(message) { return CRISIS_PATTERN.test(message); 
 
 export async function askCoach(message, history = [], image = '', bot = 'stress') {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12000);
+  const timeout = setTimeout(() => controller.abort(), 35000);
   let response;
   try {
     response = await fetch(new URL('api/coach', document.baseURI), {
@@ -14,7 +14,7 @@ export async function askCoach(message, history = [], image = '', bot = 'stress'
     });
   } catch (error) {
     if (error.name === 'AbortError') throw new Error('The live coach took too long to answer.');
-    throw new Error('The live coach is not connected right now.');
+    throw new Error('The live coach could not be reached this time.');
   } finally {
     clearTimeout(timeout);
   }

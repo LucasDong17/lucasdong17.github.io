@@ -6,6 +6,8 @@
 2. Start the project with: `node server.js`
 3. Open `http://localhost:3000`.
 
+Opening `index.html` directly as a `file:///` page cannot run the AI helper. Use the local server address above or the Vercel link instead.
+
 The AI connects through the server's `getKey()` function and uses `gpt-5.6-luna`.
 
 ## Put it online with Vercel
@@ -15,6 +17,8 @@ The AI connects through the server's `getKey()` function and uses `gpt-5.6-luna`
 3. Vercel runs `api/coach.js` for `/api/coach`. The browser sends its question there. The function sends a POST to `KEYGEN_URL/api/lookup-key` with `Authorization: Bearer <KEYGEN_TOKEN>`, caches the returned `apiKey` until `expiresAt`, and uses it for the OpenAI request. It refreshes the key once if OpenAI rejects it. The key and token remain on the server. The model online is `gpt-5.6-luna`.
 
 No other Vercel setting is needed. The local `node server.js` helper uses the same MindDo settings in the ignored `.env` file. `.env` remains in `.gitignore`.
+
+The Vercel coach function allows up to 30 seconds for a longer AI answer; the page waits up to 35 seconds. A temporary failure shows built-in support and lets the student try again.
 
 ## Current version
 
