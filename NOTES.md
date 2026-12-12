@@ -22,6 +22,9 @@ The Vercel coach function allows up to 30 seconds for a longer AI answer; the pa
 
 ## Current version
 
+- Flashcard Garden has five cards each for math, science, English, and history. Students can see a hint, reveal an answer, and choose Got it or Practice again; every attempt grows a flower, without a score or timer.
+- Source Detective has three short clues about checking the CDC survey year, original results, and precise wording. Each clue explains the best source and links to the relevant CDC report.
+- My Calm Space offers three colors, three scenes, and optional synthesized soft chimes. Color and scene choices stay in browser storage on that device; sound starts only after a click and stops when leaving the activity.
 - Study Planner answers can be saved explicitly on the student's device and reopened after a browser restart. The saved-plan list supports removal; the app stores only the selected answer, not the student's question. Browser storage must be available.
 - Math replies convert common raw LaTeX commands into readable symbols, and live AI is instructed to use plain text equations.
 - Questions about the CDC sadness statistic use the verified 2025 survey result (33.3%) and show a direct CDC source link. Questions that explicitly ask for 2023 use the 2023 figure instead.

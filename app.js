@@ -157,6 +157,7 @@ function readableMath(text) {
 }
 
 function switchView(view) {
+  if (view !== 'calm') globalThis.SCHOOL_EXTRA_GAMES?.stopSound();
   $$('.tab').forEach(tab => { const active = tab.dataset.view === view; tab.classList.toggle('active', active); tab.setAttribute('aria-selected', String(active)); });
   $$('[data-view-panel]').forEach(panel => { const active = panel.dataset.viewPanel === view; panel.classList.toggle('active', active); panel.hidden = !active; });
   if (view === 'calm') { showGameHub(); $('#calmView').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -1395,11 +1396,15 @@ function newChat() { messages.length = 0; fallbackNoticeShown[activeBot] = false
 const GAME_DETAILS = {
   memory: { title: 'Soft Matches', instructions: 'Turn over two cards and find the calming pairs.' },
   water: { title: 'Water Sort', instructions: 'Choose a tube, then choose another tube to pour matching colors together.' },
-  slider: { title: 'Cozy Slider', instructions: 'Move a tile beside the empty space until the numbers are in order.' }
+  slider: { title: 'Cozy Slider', instructions: 'Move a tile beside the empty space until the numbers are in order.' },
+  flashcards: { title: 'Flashcard Garden', instructions: 'Think of an answer, use a hint if you like, then reveal it. Every try helps a flower grow.' },
+  sources: { title: 'Source Detective', instructions: 'Choose the best source for each claim, then see why it fits.' },
+  calmspace: { title: 'My Calm Space', instructions: 'Pick colors and a scene that feel good to you. Sound is always optional.' }
 };
 let activeGame = '';
 
 function showGameHub() {
+  globalThis.SCHOOL_EXTRA_GAMES?.stopSound();
   activeGame = '';
   activeQuest = null;
   roleplayRequest += 1;
@@ -1412,13 +1417,15 @@ function showGameHub() {
 
 function openPuzzle(game) {
   if (!GAME_DETAILS[game]) return;
+  if (game !== 'calmspace') globalThis.SCHOOL_EXTRA_GAMES?.stopSound();
   activeGame = game;
   $('#puzzleHub').hidden = true;
   $('#gameStage').hidden = false;
   $('#activeGameTitle').textContent = GAME_DETAILS[game].title;
   $('#activeGameInstructions').textContent = GAME_DETAILS[game].instructions;
   $$('[data-game-panel]').forEach(panel => { panel.hidden = panel.dataset.gamePanel !== game; });
-  resetActiveGame();
+  if (game === 'calmspace') globalThis.SCHOOL_EXTRA_GAMES?.open(game);
+  else resetActiveGame();
   $('#gameStage').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -1426,6 +1433,7 @@ function resetActiveGame() {
   if (activeGame === 'memory') startCalmGame();
   else if (activeGame === 'water') startWaterGame();
   else if (activeGame === 'slider') startSliderGame();
+  else globalThis.SCHOOL_EXTRA_GAMES?.reset(activeGame);
 }
 
 const symbols = ['leaf', 'moon', 'wave', 'sun', 'cloud', 'star'];
@@ -1840,6 +1848,7 @@ $$('.game-card').forEach(button => button.addEventListener('click', () => openPu
 $('#allGamesButton').addEventListener('click', showGameHub);
 $('#resetGame').addEventListener('click', resetActiveGame);
 $('#closeSafety').addEventListener('click', () => $('#safetyDialog').close());
+globalThis.SCHOOL_EXTRA_GAMES?.init();
 switchBot('stress', true);
 showGameHub();
 renderLearningLevel();

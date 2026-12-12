@@ -9,7 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=26">
+  <link rel="stylesheet" href="styles.css?v=27">
+  <link rel="stylesheet" href="extra-games.css?v=27">
 </head>
 <body>
   <div class="soft-shape shape-one" aria-hidden="true"></div>
@@ -78,10 +79,13 @@
           <span class="featured-game-art" aria-hidden="true"><i class="hero-sun"></i><i class="hero-hill hill-one"></i><i class="hero-hill hill-two"></i><b>⚔</b></span>
           <span class="featured-game-copy"><small>BIG ADVENTURE GAME</small><strong>Hero Wars</strong><em>Mossvale — Wildfront</em><span>Explore colorful worlds, battle waves, collect gear, and grow stronger. Keyboard and touch controls included.</span><b>Play full-screen</b></span>
         </a>
-        <div class="game-menu" aria-label="Relaxing games">
+        <div class="game-menu" aria-label="Games and calm activities">
           <button class="game-card" type="button" data-game="memory"><span class="game-icon memory-icon" aria-hidden="true">✦</span><strong>Soft Matches</strong><small>Find matching calming symbols</small></button>
           <button class="game-card" type="button" data-game="water"><span class="game-icon water-icon" aria-hidden="true">💧</span><strong>Water Sort</strong><small>Group each color into one tube</small></button>
           <button class="game-card" type="button" data-game="slider"><span class="game-icon slider-icon" aria-hidden="true">▦</span><strong>Cozy Slider</strong><small>Slide the tiles into order</small></button>
+          <button class="game-card" type="button" data-game="flashcards"><span class="game-icon garden-icon" aria-hidden="true">✿</span><strong>Flashcard Garden</strong><small>Grow flowers as you practice</small></button>
+          <button class="game-card" type="button" data-game="sources"><span class="game-icon detective-icon" aria-hidden="true">⌕</span><strong>Source Detective</strong><small>Find the strongest evidence</small></button>
+          <button class="game-card" type="button" data-game="calmspace"><span class="game-icon calmspace-icon" aria-hidden="true">☾</span><strong>My Calm Space</strong><small>Choose a scene, color, and sound</small></button>
         </div>
       </div>
       <section class="quest-stage" id="questStage" hidden aria-live="polite">
@@ -129,6 +133,23 @@
           <div class="slider-board" id="sliderBoard" aria-label="Sliding tile puzzle"></div>
           <div class="calm-finish" id="sliderFinish" role="status" hidden><span>✓</span><div><strong>Everything is in place.</strong><p>Nice work. Stay here, try again, or choose another game.</p></div></div>
         </section>
+        <section class="game-panel" id="flashcardsPanel" data-game-panel="flashcards" aria-label="Flashcard Garden game" hidden>
+          <div class="garden-toolbar"><label for="gardenSubject">Choose a subject</label><select id="gardenSubject"><option value="math">Math</option><option value="science">Science</option><option value="english">English</option><option value="history">History</option></select><span id="gardenProgress" role="status">0 of 5 flowers</span></div>
+          <div class="garden-bed" id="gardenBed" role="img" aria-label="Your garden"></div>
+          <div class="study-card" id="gardenCard"><span class="eyebrow" id="gardenCardNumber">CARD 1 OF 5</span><h3 id="gardenQuestion"></h3><p id="gardenHint" class="garden-hint" hidden></p><p id="gardenAnswer" class="garden-answer" hidden></p><div class="garden-actions"><button class="secondary-button" id="gardenShowHint" type="button">Show hint</button><button class="primary-button" id="gardenReveal" type="button">Reveal answer</button><button class="secondary-button" id="gardenTryAgain" type="button" hidden>Practice again</button><button class="primary-button" id="gardenGotIt" type="button" hidden>Got it</button></div></div>
+          <p class="game-feedback" id="gardenFeedback" role="status">Think of an answer, then reveal it when you are ready.</p>
+        </section>
+        <section class="game-panel" id="sourcesPanel" data-game-panel="sources" aria-label="Source Detective game" hidden>
+          <div class="detective-top"><span class="eyebrow" id="detectiveRound">CLUE 1 OF 3</span><span>No score or timer</span></div>
+          <h3 id="detectiveQuestion"></h3><div class="detective-options" id="detectiveOptions"></div>
+          <div id="detectiveFeedback" class="detective-feedback" role="status" hidden><p id="detectiveExplanation"></p><a id="detectiveSource" target="_blank" rel="noopener noreferrer">Read the CDC source ↗</a></div>
+          <button class="primary-button" id="detectiveNext" type="button" hidden>Next clue</button>
+        </section>
+        <section class="game-panel" id="calmspacePanel" data-game-panel="calmspace" aria-label="My Calm Space activity" hidden>
+          <div class="calm-preview scene-meadow color-sage" id="calmPreview" role="img" aria-label="Calm meadow with sage colors"><span class="calm-sun" aria-hidden="true"></span><span class="calm-hill calm-hill-one" aria-hidden="true"></span><span class="calm-hill calm-hill-two" aria-hidden="true"></span><span class="calm-sparkle" aria-hidden="true">✦</span><strong>Take a gentle pause.</strong></div>
+          <div class="calm-controls"><fieldset><legend>Color</legend><div class="calm-choices" id="calmColorChoices"><button type="button" data-color="sage">Sage</button><button type="button" data-color="lavender">Lavender</button><button type="button" data-color="peach">Peach</button></div></fieldset><fieldset><legend>Scene</legend><div class="calm-choices" id="calmSceneChoices"><button type="button" data-scene="meadow">Meadow</button><button type="button" data-scene="stars">Stars</button><button type="button" data-scene="ocean">Ocean</button></div></fieldset></div>
+          <div class="calm-sound-row"><button class="secondary-button" id="calmSoundToggle" type="button" aria-pressed="false">Play soft chimes</button><p id="calmSoundStatus" role="status">Sound is off. Your choices stay on this device.</p></div>
+        </section>
       </div>
     </section>
   </main>
@@ -137,7 +158,8 @@
     <div class="safety-actions"><a class="primary-button" href="tel:988">Call 988</a><a class="secondary-button" href="sms:988">Text 988</a><a class="secondary-button" href="tel:911">Call 911</a><button id="closeSafety" type="button">Close</button></div><small>School's Helper is not an emergency service or a replacement for a counselor.</small>
   </dialog>
   <div class="toast" id="toast" role="status"></div>
-  <script defer src="facts.js?v=26"></script>
-  <script defer src="app.js?v=26"></script>
+  <script defer src="facts.js?v=27"></script>
+  <script defer src="extra-games.js?v=27"></script>
+  <script defer src="app.js?v=27"></script>
 </body>
 </html>
