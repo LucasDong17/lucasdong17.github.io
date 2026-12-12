@@ -1,3 +1,4 @@
+const lookupVerifiedFact = globalThis.SCHOOL_FACTS?.getVerifiedFact || (() => null);
 const CRISIS_PATTERN = /\b(kill myself|suicide|suicidal|hurt myself|self[- ]?harm|don['’]?t want to live|do not want to live|end my life)\b/i;
 const ROLEPLAY_UNSAFE_PATTERN = /\b(hurt|kill|attack|bully|harass|threaten|poison)\b/i;
 
@@ -84,6 +85,76 @@ let sending = false;
 let activeAttachment = null;
 let ocrLoaderPromise = null;
 const MATH_SOLUTION_PREFIX = '__MATH_SOLUTION__';
+const SAVED_PLANS_KEY = 'schools-helper-saved-plans-v1';
+let savedPlans = loadSavedPlans();
+
+function loadSavedPlans() {
+  try {
+    const value = JSON.parse(localStorage.getItem(SAVED_PLANS_KEY) || '[]');
+    return Array.isArray(value) ? value.filter(item => typeof item?.text === 'string' && typeof item?.id === 'string').slice(0, 10) : [];
+  } catch { return []; }
+}
+
+function persistSavedPlans() {
+  try { localStorage.setItem(SAVED_PLANS_KEY, JSON.stringify(savedPlans)); return true; }
+  catch { toast('This browser could not save the plan. Check its storage settings.'); return false; }
+}
+
+function savePlan(text, button) {
+  if (savedPlans.some(item => item.text === text)) { toast('This plan is already saved.'); return; }
+  const next = [{ id: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`, text: text.slice(0, 5000), savedAt: new Date().toISOString() }, ...savedPlans].slice(0, 10);
+  const previous = savedPlans;
+  savedPlans = next;
+  if (!persistSavedPlans()) { savedPlans = previous; return; }
+  button.textContent = 'Saved ✓';
+  button.disabled = true;
+  renderSavedPlans();
+  toast('Plan saved on this device.');
+}
+
+function renderSavedPlans() {
+  const list = $('#savedPlansList');
+  list.replaceChildren();
+  $('#savedPlansCount').textContent = `${savedPlans.length} saved`;
+  if (!savedPlans.length) { const empty = document.createElement('p'); empty.className = 'saved-plans-empty'; empty.textContent = 'No saved plans yet. Ask Study Planner for a plan, then choose Save this plan.'; list.append(empty); return; }
+  savedPlans.forEach((plan, index) => {
+    const card = document.createElement('article'); card.className = 'saved-plan';
+    const heading = document.createElement('div'); heading.className = 'saved-plan-heading';
+    const title = document.createElement('strong'); title.textContent = `Plan ${savedPlans.length - index}`;
+    const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Remove'; remove.setAttribute('aria-label', `Remove plan ${savedPlans.length - index}`);
+    remove.addEventListener('click', () => { const previous = savedPlans; savedPlans = savedPlans.filter(item => item.id !== plan.id); if (!persistSavedPlans()) savedPlans = previous; renderSavedPlans(); });
+    heading.append(title, remove);
+    const body = document.createElement('p'); body.textContent = plan.text;
+    card.append(heading, body); list.append(card);
+  });
+}
+
+function readableMath(text) {
+  return String(text)
+    .replace(/\\begin\s*\{(?:align\*?|aligned|equation\*?|gather\*?)\}/g, '')
+    .replace(/\\end\s*\{(?:align\*?|aligned|equation\*?|gather\*?)\}/g, '')
+    .replace(/\\\\/g, '\n')
+    .replace(/\\(?:left|right)\b/g, '')
+    .replace(/\\(?:\[|\]|\(|\))/g, '')
+    .replace(/\$\$([\s\S]*?)\$\$/g, '$1')
+    .replace(/\$([^$\n]+)\$/g, '$1')
+    .replace(/\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, '($1)/($2)')
+    .replace(/\\sqrt\s*\{([^{}]+)\}/g, '√($1)')
+    .replace(/\\(?:times|cdot)\b/g, '×')
+    .replace(/\\div\b/g, '÷')
+    .replace(/\\pm\b/g, '±')
+    .replace(/\\leq?\b/g, '≤')
+    .replace(/\\geq?\b/g, '≥')
+    .replace(/\\neq\b/g, '≠')
+    .replace(/\\pi\b/g, 'π')
+    .replace(/\\theta\b/g, 'θ')
+    .replace(/\\boxed\s*\{([^{}]+)\}/g, '$1')
+    .replace(/\^\{?([23])\}?/g, (_, power) => power === '2' ? '²' : '³')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\\(?:text|mathrm)\s*\{([^{}]+)\}/g, '$1')
+    .replace(/(^|\n)\s*&/g, '$1')
+    .replace(/\\([a-zA-Z]+)/g, '$1');
+}
 
 function switchView(view) {
   $$('.tab').forEach(tab => { const active = tab.dataset.view === view; tab.classList.toggle('active', active); tab.setAttribute('aria-selected', String(active)); });
@@ -107,6 +178,8 @@ function switchBot(bot, initial = false) {
   $('#coachAvatarText').textContent = config.avatar;
   $('#messages').setAttribute('aria-label', `Conversation with ${config.name}`);
   $('#coachInput').placeholder = config.placeholder;
+  $('#savedPlans').hidden = bot !== 'planner';
+  if (bot === 'planner') renderSavedPlans();
   clearAttachment();
   renderPromptChips();
   renderConversation();
@@ -128,11 +201,11 @@ function renderConversation() {
   const host = $('#messages');
   host.innerHTML = '';
   addMessage('assistant', BOT_CONFIG[activeBot].greeting);
-  messages.forEach(item => addMessage(item.role, item.display || item.content, false, '', item.image || ''));
+  messages.forEach(item => addMessage(item.role, item.display || item.content, false, '', item.image || '', item.source || null, item.saveable || false));
   host.scrollTop = host.scrollHeight;
 }
 
-function addMessage(role, text, pending = false, notice = '', image = '') {
+function addMessage(role, text, pending = false, notice = '', image = '', source = null, saveable = false) {
   const mathSolution = role === 'assistant' ? readMathSolution(text) : null;
   const article = document.createElement('article');
   article.className = `message ${role === 'assistant' ? 'coach-message' : 'user-message'}${pending ? ' pending' : ''}${mathSolution ? ' math-message' : ''}`;
@@ -158,7 +231,17 @@ function addMessage(role, text, pending = false, notice = '', image = '') {
     content.append(preview);
   }
   if (mathSolution) renderMathSolution(content, mathSolution, notice);
-  else { const paragraph = document.createElement('p'); paragraph.textContent = `${notice}${text}`; content.append(paragraph); }
+  else { const paragraph = document.createElement('p'); paragraph.textContent = `${notice}${role === 'assistant' ? readableMath(text) : text}`; content.append(paragraph); }
+  if (source && role === 'assistant') {
+    const sourceLink = document.createElement('a'); sourceLink.className = 'fact-source'; sourceLink.href = source.url; sourceLink.target = '_blank'; sourceLink.rel = 'noopener noreferrer'; sourceLink.textContent = `Checked source: ${source.title} ↗`;
+    content.append(sourceLink);
+  }
+  if (saveable && role === 'assistant' && !pending) {
+    const save = document.createElement('button'); save.type = 'button'; save.className = 'save-plan-button';
+    const alreadySaved = savedPlans.some(item => item.text === text);
+    save.textContent = alreadySaved ? 'Saved ✓' : 'Save this plan'; save.disabled = alreadySaved;
+    save.addEventListener('click', () => savePlan(text, save)); content.append(save);
+  }
   article.append(content);
   if (role === 'user') article.append(avatar);
   const messageHost = $('#messages');
@@ -178,9 +261,10 @@ async function sendMessage(text) {
   const pending = addMessage('assistant', 'Thinking with you…', true);
   $$('.prompt-chip, .bot-choice').forEach(button => button.disabled = true); $('.send-button').disabled = true; $('#attachButton').disabled = true; $('#imageInput').disabled = true;
   try {
-    const answer = await askCoach(message, messages, image, botAtSend);
-    pending.remove(); addMessage('assistant', answer);
-    messages.push({ role: 'user', content: message, image }, { role: 'assistant', content: mathSolutionToText(answer), display: answer });
+    const source = !image ? lookupVerifiedFact(message) : null;
+    const answer = source ? source.answer : await askCoach(message, messages, image, botAtSend);
+    pending.remove(); addMessage('assistant', answer, false, '', '', source, botAtSend === 'planner' && !source);
+    messages.push({ role: 'user', content: message, image }, { role: 'assistant', content: mathSolutionToText(answer), display: answer, source, saveable: botAtSend === 'planner' && !source });
   } catch (error) {
     let answer;
     let imageNotice = '';
@@ -197,9 +281,11 @@ async function sendMessage(text) {
     pending.remove();
     const reason = location.protocol === 'file:' ? 'This file cannot reach the AI. Open the online site above, or run node server.js and use http://localhost:3000. ' : 'The live AI did not answer this time, so I’m using built-in support. You can try again. ';
     const notice = `${fallbackNoticeShown[botAtSend] ? '' : reason}${imageNotice}`;
-    addMessage('assistant', answer, false, notice);
+    const source = !image ? lookupVerifiedFact(message) : null;
+    if (source) answer = source.answer;
+    addMessage('assistant', answer, false, source ? '' : notice, '', source, botAtSend === 'planner' && !source);
     fallbackNoticeShown[botAtSend] = true;
-    messages.push({ role: 'user', content: message, image }, { role: 'assistant', content: mathSolutionToText(answer), display: answer });
+    messages.push({ role: 'user', content: message, image }, { role: 'assistant', content: mathSolutionToText(answer), display: answer, source, saveable: botAtSend === 'planner' && !source });
   } finally {
     sending = false; $$('.prompt-chip, .bot-choice').forEach(button => button.disabled = false); $('.send-button').disabled = false; $('#attachButton').disabled = false; $('#imageInput').disabled = false; $('#coachInput').focus();
   }

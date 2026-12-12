@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { getCoachAnswer } from '../openai-helper.js';
+import { getCoachAnswer, getVerifiedFact } from '../openai-helper.js';
 import { getKey } from '../keygen.js';
 
 const brief = readFile(new URL('../BRIEF.md', import.meta.url), 'utf8');
@@ -21,7 +21,7 @@ export default async function handler(request, response) {
     const options = { model: 'gpt-5.6-luna', brief: await brief, message, history, image, bot };
     let answer;
     try {
-      answer = await getCoachAnswer({ ...options, apiKey: await getKey() });
+      answer = await getCoachAnswer({ ...options, apiKey: !image && getVerifiedFact(message) ? '' : await getKey() });
     } catch (error) {
       if (error.status !== 401) throw error;
       answer = await getCoachAnswer({ ...options, apiKey: await getKey(true) });

@@ -22,6 +22,9 @@ The Vercel coach function allows up to 30 seconds for a longer AI answer; the pa
 
 ## Current version
 
+- Study Planner answers can be saved explicitly on the student's device and reopened after a browser restart. The saved-plan list supports removal; the app stores only the selected answer, not the student's question. Browser storage must be available.
+- Math replies convert common raw LaTeX commands into readable symbols, and live AI is instructed to use plain text equations.
+- Questions about the CDC sadness statistic use the verified 2025 survey result (33.3%) and show a direct CDC source link. Questions that explicitly ask for 2023 use the 2023 figure instead.
 - A visible help button opens the safety dialog with U.S. call/text 988 and call 911 links. The mood check-in and three-tap slow-breath activity do not save personal information or assign a score.
 - Tutor quests can be filtered by math, science, English, or history. The quest log shows completed and remaining tutor quests and stations in the current project. Role-play can replay the same situation or start a different one.
 - Tutor hints use the live AI when available and a labeled built-in hint otherwise. Requests to write mean or insulting content about classmates are refused and redirected to respectful words.

@@ -2,7 +2,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getCoachAnswer } from './openai-helper.js';
+import { getCoachAnswer, getVerifiedFact } from './openai-helper.js';
 import { getKey } from './keygen.js';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
@@ -45,7 +45,7 @@ async function handleCoach(request, response) {
   try {
     const options = { model: MODEL, brief: BRIEF, message, history, image, bot };
     let answer;
-    try { answer = await getCoachAnswer({ ...options, apiKey: await getKey() }); }
+    try { answer = await getCoachAnswer({ ...options, apiKey: !image && getVerifiedFact(message) ? '' : await getKey() }); }
     catch (error) {
       if (error.status !== 401) throw error;
       answer = await getCoachAnswer({ ...options, apiKey: await getKey(true) });
