@@ -23,8 +23,8 @@ function createAppearance(storage = new Map()) {
   const elements = Object.fromEntries(ids.map(id => [id, element()]));
   const backgrounds = ['default', 'sky', 'lilac', 'peach', 'custom'].map(background => element({ background }));
   const accents = ['forest', 'blue', 'purple', 'coral', 'custom'].map(accent => element({ accent }));
-  const emojis = ['none', 'stars', 'flowers', 'school', 'space'].map(emoji => element({ emoji }));
-  const fonts = ['default', 'rounded', 'storybook', 'simple'].map(font => element({ font }));
+  const emojis = ['none', 'stars', 'flowers', 'school', 'space', 'hearts', 'ocean', 'nature', 'music', 'animals', 'treats'].map(emoji => element({ emoji }));
+  const fonts = ['default', 'rounded', 'storybook', 'simple', 'bubbly', 'friendly', 'handwritten', 'modern', 'typewriter'].map(font => element({ font }));
   const properties = {};
   const document = {
     documentElement: { dataset: {}, style: { setProperty: (name, value) => { properties[name] = value; } } },
@@ -66,19 +66,23 @@ test('background emojis and fonts are personal, persistent, and removable', () =
   const first = createAppearance(storage);
   assert.equal(first.elements.emojiBackdrop.children.length, 0);
   first.emojis[2].click();
-  first.fonts[1].click();
-  assert.equal(first.elements.emojiBackdrop.children.length, 18);
+  first.fonts[4].click();
+  assert.equal(first.elements.emojiBackdrop.children.length, 28);
   assert.equal(first.elements.emojiBackdrop.children[0].textContent, '🌸');
-  assert.equal(first.document.documentElement.dataset.font, 'rounded');
+  assert.equal(first.document.documentElement.dataset.font, 'bubbly');
   assert.equal(first.emojis[2].attributes['aria-pressed'], 'true');
   const reopened = createAppearance(storage);
-  assert.equal(reopened.elements.emojiBackdrop.children.length, 18);
-  assert.equal(reopened.document.documentElement.dataset.font, 'rounded');
+  assert.equal(reopened.elements.emojiBackdrop.children.length, 28);
+  assert.equal(reopened.document.documentElement.dataset.font, 'bubbly');
   const otherVisitor = createAppearance(new Map());
   assert.equal(otherVisitor.elements.emojiBackdrop.children.length, 0);
   assert.equal(otherVisitor.document.documentElement.dataset.font, 'default');
   reopened.emojis[0].click();
   assert.equal(reopened.elements.emojiBackdrop.children.length, 0);
+  reopened.emojis[6].click();
+  assert.equal(reopened.elements.emojiBackdrop.children[0].textContent, '🐬');
+  reopened.fonts[8].click();
+  assert.equal(reopened.document.documentElement.dataset.font, 'typewriter');
   reopened.elements.resetAppearance.click();
   assert.equal(createAppearance(storage).document.documentElement.dataset.font, 'default');
 });

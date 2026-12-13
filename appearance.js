@@ -4,10 +4,13 @@ globalThis.SCHOOL_APPEARANCE = (() => {
   const backgrounds = ['default', 'sky', 'lilac', 'peach', 'custom'];
   const accents = ['forest', 'blue', 'purple', 'coral', 'custom'];
   const emojiSets = {
-    none: [], stars: ['✨', '⭐', '🌟'], flowers: ['🌸', '🌼', '🌷'],
-    school: ['📚', '✏️', '📖'], space: ['🪐', '🌙', '🚀']
+    none: [], stars: ['✨', '⭐', '🌟', '💫', '🌠'], flowers: ['🌸', '🌼', '🌷', '🌻', '🪻'],
+    school: ['📚', '✏️', '📖', '🎨', '🧠'], space: ['🪐', '🌙', '🚀', '🌌', '👾'],
+    hearts: ['💖', '❤️', '💗', '💜', '💕'], ocean: ['🐬', '🐠', '🌊', '🐚', '🪸'],
+    nature: ['🦋', '🍃', '🍀', '🌿', '🌈'], music: ['🎵', '🎶', '🎧', '🎸', '🎤'],
+    animals: ['🐾', '🐶', '🐱', '🐼', '🦊'], treats: ['🧁', '🍩', '🍪', '🍓', '🍬']
   };
-  const fonts = ['default', 'rounded', 'storybook', 'simple'];
+  const fonts = ['default', 'rounded', 'storybook', 'simple', 'bubbly', 'friendly', 'handwritten', 'modern', 'typewriter'];
   const defaults = { background: 'default', accent: 'forest', emoji: 'none', font: 'default', customBackground: '#f3f8f3', customPanel: '#ffffff', customAccent: '#244b42' };
   const validColor = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
   const $ = selector => document.querySelector(selector);
@@ -56,10 +59,11 @@ globalThis.SCHOOL_APPEARANCE = (() => {
     backdrop.replaceChildren();
     const symbols = emojiSets[choices.emoji];
     const positions = [
-      [4, 8], [24, 14], [48, 5], [75, 12], [92, 7],
-      [13, 31], [37, 27], [65, 34], [87, 29],
-      [5, 52], [28, 48], [54, 57], [78, 49], [95, 59],
-      [16, 74], [41, 82], [68, 72], [89, 85]
+      [4, 8], [18, 11], [35, 5], [52, 14], [72, 7], [91, 10],
+      [9, 27], [27, 30], [45, 26], [63, 32], [83, 25], [97, 37],
+      [5, 48], [21, 53], [39, 45], [56, 54], [76, 47], [93, 58],
+      [12, 70], [31, 75], [49, 68], [67, 78], [85, 72],
+      [4, 91], [23, 92], [43, 87], [70, 94], [94, 89]
     ];
     positions.forEach(([left, top], index) => {
       if (!symbols.length) return;
@@ -67,7 +71,7 @@ globalThis.SCHOOL_APPEARANCE = (() => {
       item.textContent = symbols[index % symbols.length];
       item.style.left = `${left}%`;
       item.style.top = `${top}%`;
-      item.style.fontSize = `${26 + index % 4 * 5}px`;
+      item.style.fontSize = `${32 + index % 5 * 6}px`;
       backdrop.append(item);
     });
   }
