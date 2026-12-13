@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const script = readFileSync(new URL('../extra-games.js', import.meta.url), 'utf8');
 
-function createGame(storage = new Map()) {
+function createGame(storage = new Map(), band = 'middle') {
   class Element {
     constructor(dataset = {}) {
       this.dataset = dataset;
@@ -45,7 +45,7 @@ function createGame(storage = new Map()) {
     addEventListener: () => {}
   };
   const localStorage = { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) };
-  const context = vm.createContext({ document, localStorage, addEventListener: () => {}, setInterval: () => 1, clearInterval: () => {} });
+  const context = vm.createContext({ document, localStorage, SCHOOL_GRADE: { band: () => band }, addEventListener: () => {}, setInterval: () => 1, clearInterval: () => {} });
   vm.runInContext(script, context, { filename: 'extra-games.js' });
   const game = context.SCHOOL_EXTRA_GAMES;
   game.init();
@@ -57,7 +57,8 @@ test('all three activities are present and their script loads', () => {
     assert.match(html, new RegExp(`data-game="${game}"`));
     assert.match(html, new RegExp(`data-game-panel="${game}"`));
   }
-  assert.ok(html.indexOf('extra-games.js?v=27') < html.indexOf('app.js?v=27'));
+  assert.ok(html.indexOf('grade.js?v=28') < html.indexOf('extra-games.js?v=28'));
+  assert.ok(html.indexOf('extra-games.js?v=28') < html.indexOf('app.js?v=28'));
   assert.ok(createGame().game);
 });
 
@@ -70,10 +71,21 @@ test('facts, extra activities, and the main browser script share a page safely',
   assert.equal(vm.runInContext("lookupVerifiedFact('What percent of high school students feel sad?').year", context), 2025);
 });
 
+test('quest questions follow the selected grade band', () => {
+  const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  const data = app.slice(app.indexOf('const QUESTS_BY_GRADE ='), app.indexOf('let mood ='));
+  const early = vm.createContext({ SCHOOL_GRADE: { band: () => 'early' } });
+  const advanced = vm.createContext({ SCHOOL_GRADE: { band: () => 'advanced' } });
+  vm.runInContext(data, early);
+  vm.runInContext(data, advanced);
+  assert.match(vm.runInContext('TUTOR_QUESTS[0].prompt', early), /smooth stones/);
+  assert.match(vm.runInContext('TUTOR_QUESTS[0].prompt', advanced), /4x/);
+});
+
 test('flashcard hints, answers, retries, and flowers work together', () => {
   const { game, elements: e } = createGame();
   game.reset('flashcards');
-  assert.match(e.gardenQuestion.textContent, /3\/4/);
+  assert.ok(e.gardenQuestion.textContent.length > 0);
   assert.match(e.gardenProgress.textContent, /0 of 5/);
   e.gardenShowHint.click();
   assert.equal(e.gardenHint.hidden, false);
@@ -86,8 +98,19 @@ test('flashcard hints, answers, retries, and flowers work together', () => {
   assert.match(e.gardenQuestion.textContent, /garden is blooming/);
   assert.match(e.gardenProgress.textContent, /5 of 5/);
   e.gardenSubject.value = 'science'; e.gardenSubject.change();
-  assert.match(e.gardenQuestion.textContent, /water vapor/);
+  assert.ok(e.gardenQuestion.textContent.length > 0);
   assert.match(e.gardenProgress.textContent, /0 of 5/);
+});
+
+test('flashcards change by grade and a fresh garden starts with a new question', () => {
+  const early = createGame(new Map(), 'early');
+  early.game.reset('flashcards');
+  const first = early.elements.gardenQuestion.textContent;
+  early.game.reset('flashcards');
+  assert.notEqual(early.elements.gardenQuestion.textContent, first);
+  const advanced = createGame(new Map(), 'advanced');
+  advanced.game.reset('flashcards');
+  assert.notEqual(advanced.elements.gardenQuestion.textContent, first);
 });
 
 test('source clues reveal an explanation and the original source', () => {

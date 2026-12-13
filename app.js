@@ -1578,14 +1578,33 @@ function moveSliderTile(index) {
 
 function sliderSolved() { return sliderTiles.every((value, index) => value === (index + 1) % 9); }
 
-const TUTOR_QUESTS = [
+const QUESTS_BY_GRADE = {
+  early: [
+    { category: 'math', subject: 'MATH QUEST', name: 'Counting Creek', prompt: 'You find 4 smooth stones and then 3 more. How many stones do you have?', answer: '7', hint: 'Count four stones, then count three more.' },
+    { category: 'math', subject: 'MATH QUEST', name: 'Apple Orchard', prompt: 'There are 9 apples. You give away 2. How many apples are left?', answer: '7', hint: 'Start at 9 and count back two.' },
+    { category: 'math', subject: 'SHAPES QUEST', name: 'Shape Trail', prompt: 'How many sides does a triangle have?', answer: '3', hint: 'Trace each straight edge of a triangle.' },
+    { category: 'science', subject: 'SCIENCE QUEST', name: 'Plant Patch', prompt: 'What do plants need from the sky to help them grow: sunlight or moonlight?', answer: 'sunlight', hint: 'Think about the bright light you see during the day.' },
+    { category: 'english', subject: 'ENGLISH QUEST', name: 'Rhyme River', prompt: 'Which word rhymes with cat: hat or dog?', answer: 'hat', hint: 'Listen for the same ending sound.' },
+    { category: 'history', subject: 'HISTORY QUEST', name: 'Then and Now', prompt: 'Which happened first: yesterday or today?', answer: 'yesterday', hint: 'Think about the day before this one.' }
+  ],
+  middle: [
   { category: 'math', subject: 'MATH QUEST', name: 'Fraction Forest', prompt: 'A trail is 3/4 mile long. You walk 1/2 mile. How many miles are left? Give your answer as a fraction.', answer: '1/4', hint: 'Put both fractions over the same denominator: 1/2 is the same as 2/4, then subtract.' },
   { category: 'math', subject: 'ALGEBRA QUEST', name: 'Equation Bridge', prompt: 'The bridge opens when you solve 3x + 4 = 19. What is x?', answer: '5', hint: 'Undo the +4 first by subtracting 4 from both sides. Then undo the multiplication by 3.' },
   { category: 'math', subject: 'DATA QUEST', name: 'Data Detective', prompt: 'A set of scores is 4, 6, 6, 8, and 11. What is the mean (average)?', answer: '7', hint: 'Add all five scores, then divide the total by the number of scores.' },
   { category: 'science', subject: 'SCIENCE QUEST', name: 'Matter Meadow', prompt: 'When liquid water turns into water vapor, is that evaporation or condensation?', answer: 'evaporation', hint: 'Think about which word means a liquid changes into a gas.' },
   { category: 'english', subject: 'ENGLISH QUEST', name: 'Sentence Studio', prompt: 'In “The careful student checked the answer,” which word describes the student?', answer: 'careful', hint: 'Look for the adjective directly before “student.”' },
   { category: 'history', subject: 'HISTORY QUEST', name: 'Source Search', prompt: 'A diary written by someone who witnessed an event is a primary or secondary source?', answer: 'primary', hint: 'Was the writer there at the time, or retelling someone else’s account?' }
-];
+  ],
+  advanced: [
+    { category: 'math', subject: 'ALGEBRA QUEST', name: 'Linear Lookout', prompt: 'Solve 4x - 7 = 21. What is x?', answer: '7', hint: 'Add 7 to both sides, then divide by 4.' },
+    { category: 'math', subject: 'GEOMETRY QUEST', name: 'Slope Summit', prompt: 'A line passes through (1, 2) and (3, 6). What is its slope?', answer: '2', hint: 'Divide the change in y by the change in x.' },
+    { category: 'math', subject: 'DATA QUEST', name: 'Probability Portal', prompt: 'A bag has 3 red and 5 blue marbles. What is the probability of drawing a red marble? Give a fraction.', answer: '3/8', hint: 'Count red marbles, then count all marbles.' },
+    { category: 'science', subject: 'SCIENCE QUEST', name: 'Cell Station', prompt: 'What organelle releases usable energy from food in a cell?', answer: 'mitochondria', hint: 'It is sometimes called the cell’s powerhouse.' },
+    { category: 'english', subject: 'ENGLISH QUEST', name: 'Argument Avenue', prompt: 'What is the main claim of an argumentative essay called?', answer: 'thesis', hint: 'It is the central statement the essay supports.' },
+    { category: 'history', subject: 'HISTORY QUEST', name: 'Evidence Expedition', prompt: 'A historian compares two eyewitness accounts. Are these primary or secondary sources?', answer: 'primary', hint: 'Eyewitnesses observed the event themselves.' }
+  ]
+};
+let TUTOR_QUESTS = QUESTS_BY_GRADE[globalThis.SCHOOL_GRADE?.band() || 'middle'];
 let mood = '';
 let breaths = 0;
 function renderMood() {
@@ -1597,7 +1616,7 @@ function renderMood() {
 }
 function renderQuestLog() {
   const log = $('#questLog'); log.replaceChildren();
-  const entries = TUTOR_QUESTS.map((quest, index) => ({ label: quest.name, done: rewardedTutorQuests.has(index) }));
+  const entries = TUTOR_QUESTS.map((quest, index) => ({ label: quest.name, done: rewardedTutorQuests.has(`${globalThis.SCHOOL_GRADE?.band() || 'middle'}:${index}`) }));
   if (projectQuest) projectQuest.steps.forEach((step, index) => entries.push({ label: `${projectQuest.name}: station ${index + 1} — ${step.text}`, done: step.done }));
   entries.forEach(({ label, done }) => {
     const item = document.createElement('li');
@@ -1794,8 +1813,9 @@ function checkQuestAnswer(event) {
   const quest = TUTOR_QUESTS[activeQuest]; const correct = normalizeQuestAnswer($('#questAnswer').value) === normalizeQuestAnswer(quest.answer);
   $('#questFeedback').className = `quest-feedback ${correct ? 'correct' : 'try-again'}`;
   let reward = '';
-  if (correct && !rewardedTutorQuests.has(activeQuest)) {
-    rewardedTutorQuests.add(activeQuest);
+  const rewardKey = `${globalThis.SCHOOL_GRADE?.band() || 'middle'}:${activeQuest}`;
+  if (correct && !rewardedTutorQuests.has(rewardKey)) {
+    rewardedTutorQuests.add(rewardKey);
     reward = ` +20 points!${earnLearningPoints(20)}`;
     renderQuestLog();
   }
@@ -1833,6 +1853,12 @@ $('#helpNow').addEventListener('click', () => $('#safetyDialog').showModal());
 $$('.mood-choices button').forEach(button => button.addEventListener('click', () => { mood = button.dataset.mood; renderMood(); }));
 $('#breathStep').addEventListener('click', () => { breaths = breaths === 3 ? 1 : breaths + 1; renderMood(); });
 $('#questSubjectFilter').addEventListener('change', renderQuestList);
+globalThis.addEventListener('schoolgradechange', () => {
+  TUTOR_QUESTS = QUESTS_BY_GRADE[globalThis.SCHOOL_GRADE.band()];
+  if (activeQuest !== null) closeQuest();
+  renderQuestList();
+  renderQuestLog();
+});
 $('#questBack').addEventListener('click', closeQuest);
 $('#questAnswerForm').addEventListener('submit', checkQuestAnswer);
 $('#questReset').addEventListener('click', () => openQuest(activeQuest));

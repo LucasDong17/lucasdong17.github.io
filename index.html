@@ -9,15 +9,24 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=27">
+  <link rel="stylesheet" href="styles.css?v=28">
   <link rel="stylesheet" href="extra-games.css?v=27">
 </head>
 <body>
+  <dialog id="gradeDialog" class="grade-dialog" aria-labelledby="gradeTitle">
+    <form id="gradeForm">
+      <span class="eyebrow">MAKE IT YOURS</span><h2 id="gradeTitle">What grade are you in?</h2>
+      <p>We’ll choose quests and Flashcard Garden questions that fit your grade. You can change this anytime.</p>
+      <label for="gradeSelect">Your grade</label>
+      <select id="gradeSelect" required><option value="">Choose a grade</option><option value="K">Kindergarten</option><option value="1">Grade 1</option><option value="2">Grade 2</option><option value="3">Grade 3</option><option value="4">Grade 4</option><option value="5">Grade 5</option><option value="6">Grade 6</option><option value="7">Grade 7</option><option value="8">Grade 8</option><option value="9">Grade 9</option><option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option></select>
+      <button class="primary-button" type="submit">Start learning →</button>
+    </form>
+  </dialog>
   <div class="soft-shape shape-one" aria-hidden="true"></div>
   <div class="soft-shape shape-two" aria-hidden="true"></div>
   <header class="topbar">
     <a class="brand" href="#coach" aria-label="School's Helper home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>School's <strong>Helper</strong></span></a>
-    <div class="top-actions"><button class="help-now" id="helpNow" type="button">Need help now?</button><button class="game-launch" type="button" data-open-game>🎮 Relaxing games</button></div>
+    <div class="top-actions"><button class="grade-change" id="changeGrade" type="button">Choose grade</button><button class="help-now" id="helpNow" type="button">Need help now?</button><button class="game-launch" type="button" data-open-game>🎮 Relaxing games</button></div>
   </header>
   <main class="app-shell">
     <section class="welcome" aria-labelledby="welcome-title">
@@ -159,7 +168,8 @@
   </dialog>
   <div class="toast" id="toast" role="status"></div>
   <script defer src="facts.js?v=27"></script>
-  <script defer src="extra-games.js?v=27"></script>
-  <script defer src="app.js?v=27"></script>
+  <script defer src="grade.js?v=28"></script>
+  <script defer src="extra-games.js?v=28"></script>
+  <script defer src="app.js?v=28"></script>
 </body>
 </html>
