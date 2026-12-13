@@ -57,8 +57,8 @@ test('all three activities are present and their script loads', () => {
     assert.match(html, new RegExp(`data-game="${game}"`));
     assert.match(html, new RegExp(`data-game-panel="${game}"`));
   }
-  assert.ok(html.indexOf('grade.js?v=28') < html.indexOf('extra-games.js?v=28'));
-  assert.ok(html.indexOf('extra-games.js?v=28') < html.indexOf('app.js?v=28'));
+  assert.ok(html.indexOf('grade.js?v=28') < html.indexOf('extra-games.js?v=29'));
+  assert.ok(html.indexOf('extra-games.js?v=29') < html.indexOf('app.js?v=28'));
   assert.ok(createGame().game);
 });
 
@@ -111,6 +111,34 @@ test('flashcards change by grade and a fresh garden starts with a new question',
   const advanced = createGame(new Map(), 'advanced');
   advanced.game.reset('flashcards');
   assert.notEqual(advanced.elements.gardenQuestion.textContent, first);
+});
+
+test('every subject draws 15 different cards before repeating, even after reopening', () => {
+  for (const band of ['early', 'middle', 'advanced']) {
+    for (const subject of ['math', 'science', 'english', 'history']) {
+      const storage = new Map();
+      const seen = new Set();
+      let lastRound = new Set();
+      for (let round = 0; round < 4; round++) {
+        const { game, elements: e } = createGame(storage, band);
+        e.gardenSubject.value = subject;
+        game.reset('flashcards');
+        const current = new Set();
+        for (let card = 0; card < 5; card++) {
+          const question = e.gardenQuestion.textContent;
+          assert.ok(!current.has(question), `${band} ${subject} repeated in one round`);
+          if (round < 3) assert.ok(!seen.has(question), `${band} ${subject} repeated before all cards appeared`);
+          if (round === 3) assert.ok(!lastRound.has(question), `${band} ${subject} repeated the previous round`);
+          current.add(question);
+          seen.add(question);
+          e.gardenReveal.click();
+          e.gardenGotIt.click();
+        }
+        lastRound = current;
+      }
+      assert.equal(seen.size, 15, `${band} ${subject} needs 15 distinct cards`);
+    }
+  }
 });
 
 test('source clues reveal an explanation and the original source', () => {

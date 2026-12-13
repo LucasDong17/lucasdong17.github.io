@@ -129,6 +129,137 @@ globalThis.SCHOOL_EXTRA_GAMES = (() => {
       { question: 'Why might two witnesses describe an event differently?', hint: 'They may have seen different parts.', answer: 'They had different viewpoints or information.' }
     ]
   }).forEach(([subject, cards]) => GARDEN_CARDS[subject].push(...cards));
+  const MORE_GARDEN_CARDS = {
+    early: {
+      math: [
+        { question: 'What is 6 + 2?', hint: 'Count two more after six.', answer: '8.' },
+        { question: 'What is 10 - 4?', hint: 'Count back four from ten.', answer: '6.' },
+        { question: 'How many corners does a rectangle have?', hint: 'Point to each corner.', answer: '4 corners.' },
+        { question: 'What number comes before 20?', hint: 'Count back one.', answer: '19.' },
+        { question: 'What is 3 + 6?', hint: 'Start at six and count three more.', answer: '9.' },
+        { question: 'Which is smaller: 12 or 7?', hint: 'Which number comes first when you count?', answer: '7.' },
+        { question: 'What is double 4?', hint: 'Add four and four.', answer: '8.' },
+        { question: 'How many tens are in 30?', hint: 'Count 10, 20, 30.', answer: '3 tens.' }
+      ],
+      science: [
+        { question: 'Which sense helps you smell a flower?', hint: 'It is in the middle of your face.', answer: 'Smell, using your nose.' },
+        { question: 'What happens to a puddle when the sun dries it?', hint: 'The water goes into the air.', answer: 'It evaporates.' },
+        { question: 'Is a rock living or nonliving?', hint: 'Can it grow or eat?', answer: 'Nonliving.' },
+        { question: 'What part of a plant is usually under the ground?', hint: 'It drinks water from the soil.', answer: 'Roots.' },
+        { question: 'What do bees collect from flowers?', hint: 'It is a sweet liquid.', answer: 'Nectar.' },
+        { question: 'What season often brings falling leaves?', hint: 'It comes after summer.', answer: 'Fall or autumn.' },
+        { question: 'What does a shadow need to appear?', hint: 'Something blocks it.', answer: 'Light.' },
+        { question: 'Is steam warmer or colder than ice?', hint: 'One comes from very hot water.', answer: 'Warmer.' }
+      ],
+      english: [
+        { question: 'Which word starts with B: ball or sun?', hint: 'Say the first sound.', answer: 'Ball.' },
+        { question: 'What is the opposite of up?', hint: 'Think of going toward the ground.', answer: 'Down.' },
+        { question: 'Which word rhymes with cake: lake or fish?', hint: 'Listen for the “ake” sound.', answer: 'Lake.' },
+        { question: 'How many words are in “I love books”?', hint: 'Count each separate word.', answer: '3 words.' },
+        { question: 'Which word describes a color: red or skip?', hint: 'You can see it.', answer: 'Red.' },
+        { question: 'What letter does moon start with?', hint: 'Say “moon” slowly.', answer: 'M.' },
+        { question: 'What punctuation ends “Stop!”?', hint: 'It shows a strong feeling.', answer: 'An exclamation mark.' },
+        { question: 'Which is a complete sentence: “The dog runs.” or “The dog”?', hint: 'One tells what the dog does.', answer: '“The dog runs.”' }
+      ],
+      history: [
+        { question: 'Which happened first: breakfast or lunch?', hint: 'Think about the order of your day.', answer: 'Breakfast.' },
+        { question: 'Can an old letter tell us about life long ago?', hint: 'Someone wrote it at that time.', answer: 'Yes.' },
+        { question: 'What do people use to remember important dates?', hint: 'It shows days and months.', answer: 'A calendar.' },
+        { question: 'Is a museum a place to learn about the past?', hint: 'It displays old objects and stories.', answer: 'Yes.' },
+        { question: 'Which came first: your first birthday or your fifth birthday?', hint: 'Count upward from one.', answer: 'Your first birthday.' },
+        { question: 'What can an old photograph show?', hint: 'Look at people, clothing, or places.', answer: 'What something looked like in the past.' },
+        { question: 'What do we call something that happened long ago?', hint: 'It is part of history.', answer: 'An event in the past.' },
+        { question: 'Why might we ask grandparents about their childhood?', hint: 'They remember an earlier time.', answer: 'To learn about the past.' }
+      ]
+    },
+    middle: {
+      math: [
+        { question: 'What is 1/2 of 18?', hint: 'Split 18 into two equal groups.', answer: '9.' },
+        { question: 'What is 0.5 + 0.25?', hint: 'Line up the decimal places.', answer: '0.75.' },
+        { question: 'Solve x + 9 = 23.', hint: 'Subtract 9 from both sides.', answer: 'x = 14.' },
+        { question: 'What is the perimeter of a 4 by 6 rectangle?', hint: 'Add all four sides.', answer: '20 units.' },
+        { question: 'What is 20% of 50?', hint: 'Find one fifth of 50.', answer: '10.' },
+        { question: 'What is 3²?', hint: 'Multiply 3 by itself.', answer: '9.' },
+        { question: 'What is the median of 2, 5, and 9?', hint: 'Find the middle value.', answer: '5.' },
+        { question: 'A ratio is 2:3. If there are 4 red beads, how many blue?', hint: 'Both parts double.', answer: '6 blue beads.' }
+      ],
+      science: [
+        { question: 'What are the three common states of matter?', hint: 'Think of ice, water, and vapor.', answer: 'Solid, liquid, and gas.' },
+        { question: 'What organ pumps blood around your body?', hint: 'You can feel it beat.', answer: 'The heart.' },
+        { question: 'What is a habitat?', hint: 'Think of where an organism lives.', answer: 'The natural place an organism lives.' },
+        { question: 'What makes day and night on Earth?', hint: 'Earth spins.', answer: 'Earth’s rotation.' },
+        { question: 'What is a food chain?', hint: 'It shows who eats whom.', answer: 'A path of energy through living things.' },
+        { question: 'What happens when a solid melts?', hint: 'Think of ice warming.', answer: 'It becomes a liquid.' },
+        { question: 'What is a fair test in science?', hint: 'Change one factor at a time.', answer: 'An experiment that controls other factors.' },
+        { question: 'What do magnets attract?', hint: 'Think of iron paper clips.', answer: 'Some metals, including iron.' }
+      ],
+      english: [
+        { question: 'What is the subject of “The cat sleeps”?', hint: 'Who is doing the action?', answer: 'The cat.' },
+        { question: 'What is the past tense of “run”?', hint: 'Yesterday I ___ to school.', answer: 'Ran.' },
+        { question: 'What is a synonym for “happy”?', hint: 'Choose a word with a similar meaning.', answer: 'Glad or joyful.' },
+        { question: 'What is an antonym of “ancient”?', hint: 'Think of something new.', answer: 'Modern or new.' },
+        { question: 'What does a paragraph usually focus on?', hint: 'Its sentences work together.', answer: 'One main idea.' },
+        { question: 'In “She ran quickly,” which word is an adverb?', hint: 'It tells how she ran.', answer: 'Quickly.' },
+        { question: 'What is a character in a story?', hint: 'Think of who takes part.', answer: 'A person or being in the story.' },
+        { question: 'What is the setting of a story?', hint: 'Ask where and when it happens.', answer: 'The time and place of the story.' }
+      ],
+      history: [
+        { question: 'What is an artifact?', hint: 'It is an object made or used by people.', answer: 'An object that gives clues about past people.' },
+        { question: 'Why do historians use maps?', hint: 'Places matter to events.', answer: 'To understand where events happened.' },
+        { question: 'What does “chronological order” mean?', hint: 'Think of a timeline.', answer: 'Order from earliest to latest.' },
+        { question: 'Is an interview with a witness a firsthand source?', hint: 'The person saw the event.', answer: 'Yes, it is a primary source.' },
+        { question: 'Why should you check when a source was made?', hint: 'Time affects what someone knew.', answer: 'To understand its context and reliability.' },
+        { question: 'What is a cause of an event?', hint: 'It helps explain why something happened.', answer: 'Something that helped make the event happen.' },
+        { question: 'What is an effect of an event?', hint: 'It happens afterward because of the event.', answer: 'A result or consequence.' },
+        { question: 'Why compare a map from long ago with one from today?', hint: 'Places and borders can change.', answer: 'To see how a place changed over time.' }
+      ]
+    },
+    advanced: {
+      math: [
+        { question: 'Solve 5x - 8 = 17.', hint: 'Add 8, then divide by 5.', answer: 'x = 5.' },
+        { question: 'What is the slope of y = -3x + 4?', hint: 'Use slope-intercept form.', answer: '-3.' },
+        { question: 'Factor x² - 9.', hint: 'It is a difference of squares.', answer: '(x - 3)(x + 3).' },
+        { question: 'What is 2³ × 2²?', hint: 'Add exponents with the same base.', answer: '2⁵ = 32.' },
+        { question: 'A fair coin is flipped twice. What is P(two heads)?', hint: 'List the four equally likely outcomes.', answer: '1/4.' },
+        { question: 'Solve 2(x + 3) = 18.', hint: 'Divide by 2, then subtract 3.', answer: 'x = 6.' },
+        { question: 'What is the y-intercept of y = 4x - 7?', hint: 'Set x to zero.', answer: '-7.' },
+        { question: 'Find the area of a circle with radius 3.', hint: 'Use A = πr².', answer: '9π square units.' }
+      ],
+      science: [
+        { question: 'What is an isotope?', hint: 'Compare atoms of the same element.', answer: 'An atom with a different number of neutrons.' },
+        { question: 'What is the dependent variable?', hint: 'It is what you measure.', answer: 'The measured outcome in an experiment.' },
+        { question: 'What does DNA store?', hint: 'It contains instructions for cells.', answer: 'Genetic information.' },
+        { question: 'What is Newton’s second law?', hint: 'Force, mass, and acceleration are related.', answer: 'F = ma.' },
+        { question: 'What is the role of a catalyst?', hint: 'It helps a reaction without being used up.', answer: 'It speeds up a chemical reaction.' },
+        { question: 'What is an ecosystem?', hint: 'Include organisms and their surroundings.', answer: 'Living things interacting with their environment.' },
+        { question: 'What charge does an electron have?', hint: 'It is opposite a proton.', answer: 'Negative.' },
+        { question: 'What is homeostasis?', hint: 'The body keeps conditions steady.', answer: 'Maintaining stable internal conditions.' }
+      ],
+      english: [
+        { question: 'What is an allusion?', hint: 'A text briefly points to another well-known thing.', answer: 'A reference to another work, event, or person.' },
+        { question: 'What is a motif?', hint: 'It appears repeatedly in a work.', answer: 'A recurring image, idea, or element.' },
+        { question: 'What is the purpose of a topic sentence?', hint: 'It guides a paragraph.', answer: 'To state the paragraph’s main idea.' },
+        { question: 'What is a rebuttal?', hint: 'It responds to an opposing claim.', answer: 'A response that challenges a counterargument.' },
+        { question: 'What is diction?', hint: 'Think about the writer’s words.', answer: 'A writer’s word choice.' },
+        { question: 'What is an unreliable narrator?', hint: 'The storyteller may mislead us.', answer: 'A narrator whose account cannot be fully trusted.' },
+        { question: 'What is a claim in an argument?', hint: 'Evidence is used to support it.', answer: 'A position the writer argues is true.' },
+        { question: 'What is foreshadowing?', hint: 'Look for hints about later events.', answer: 'Clues that suggest what may happen later.' }
+      ],
+      history: [
+        { question: 'What is corroboration in history?', hint: 'Compare independent sources.', answer: 'Checking a claim against other evidence.' },
+        { question: 'Why study the author of a source?', hint: 'Perspective can affect an account.', answer: 'To understand their viewpoint and possible bias.' },
+        { question: 'What is a historical turning point?', hint: 'It changes what happens afterward.', answer: 'An event that leads to major change.' },
+        { question: 'What is continuity in history?', hint: 'Some things stay similar over time.', answer: 'Features that persist across a period.' },
+        { question: 'What is a primary source from an election?', hint: 'It was made at the time.', answer: 'A ballot, speech, poster, or firsthand record from that election.' },
+        { question: 'Why distinguish fact from interpretation?', hint: 'An explanation can be debated.', answer: 'To separate evidence from conclusions drawn from it.' },
+        { question: 'What does “periodization” mean?', hint: 'Historians divide time into parts.', answer: 'Organizing history into meaningful periods.' },
+        { question: 'What is causation in history?', hint: 'Ask why an event happened.', answer: 'How earlier conditions or events produced later ones.' }
+      ]
+    }
+  };
+  for (const [band, subjects] of Object.entries(MORE_GARDEN_CARDS)) {
+    for (const [subject, cards] of Object.entries(subjects)) GARDEN_BY_GRADE[band][subject].push(...cards);
+  }
   const SOURCE_CLUES = [
     {
       question: 'Which source best checks the claim “33.3% of U.S. high school students reported persistent sadness or hopelessness in 2025”?',
@@ -150,14 +281,15 @@ globalThis.SCHOOL_EXTRA_GAMES = (() => {
     }
   ];
   const CALM_KEY = 'schools-helper-calm-space-v1';
+  const GARDEN_HISTORY_KEY = 'schools-helper-garden-cards-v1';
   const COLORS = ['sage', 'lavender', 'peach'];
   const SCENES = ['meadow', 'stars', 'ocean'];
   let gardenQueue = [];
   let gardenCards = GARDEN_CARDS.math;
   let gardenNumber = 0;
-  let previousFirstQuestion = '';
   let gardenAttempts = 0;
   let gardenRevealed = false;
+  let gardenHistory = loadGardenHistory();
   let detectiveIndex = 0;
   let detectiveAnswered = false;
   let calmStorageAvailable = true;
@@ -165,6 +297,17 @@ globalThis.SCHOOL_EXTRA_GAMES = (() => {
   let soundContext = null;
   let soundInterval = null;
   let initialized = false;
+
+  function loadGardenHistory() {
+    try {
+      const history = JSON.parse(localStorage.getItem(GARDEN_HISTORY_KEY) || '{}');
+      return history && typeof history === 'object' && !Array.isArray(history) ? history : {};
+    } catch { return {}; }
+  }
+
+  function saveGardenHistory() {
+    try { localStorage.setItem(GARDEN_HISTORY_KEY, JSON.stringify(gardenHistory)); } catch {}
+  }
 
   function loadCalmChoices() {
     try {
@@ -180,15 +323,25 @@ globalThis.SCHOOL_EXTRA_GAMES = (() => {
 
   function resetGarden() {
     const subject = $('#gardenSubject').value;
-    gardenCards = GARDEN_BY_GRADE[globalThis.SCHOOL_GRADE?.band() || 'middle'][subject];
-    gardenQueue = gardenCards.map((_, index) => index);
+    const band = globalThis.SCHOOL_GRADE?.band() || 'middle';
+    gardenCards = GARDEN_BY_GRADE[band][subject];
+    const key = `${band}:${subject}`;
+    const saved = gardenHistory[key];
+    const validIndices = values => Array.isArray(values) ? [...new Set(values.filter(index => Number.isInteger(index) && index >= 0 && index < gardenCards.length))] : [];
+    let used = validIndices(saved?.used);
+    const previous = validIndices(saved?.previous);
+    gardenQueue = gardenCards.map((_, index) => index).filter(index => !used.includes(index));
+    if (gardenQueue.length < 5) {
+      used = [];
+      gardenQueue = gardenCards.map((_, index) => index).filter(index => !previous.includes(index));
+    }
     for (let index = gardenQueue.length - 1; index > 0; index--) {
       const other = Math.floor(Math.random() * (index + 1));
       [gardenQueue[index], gardenQueue[other]] = [gardenQueue[other], gardenQueue[index]];
     }
-    if (gardenCards[gardenQueue[0]].question === previousFirstQuestion) [gardenQueue[0], gardenQueue[1]] = [gardenQueue[1], gardenQueue[0]];
-    previousFirstQuestion = gardenCards[gardenQueue[0]].question;
     gardenQueue.length = 5;
+    gardenHistory[key] = { used: [...used, ...gardenQueue], previous: [...gardenQueue] };
+    saveGardenHistory();
     gardenNumber = 0;
     gardenAttempts = 0;
     gardenRevealed = false;
