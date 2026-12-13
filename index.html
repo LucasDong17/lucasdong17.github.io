@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@400;500;600;700&family=Kalam:wght@400;700&family=Manrope:wght@700;800&family=Nunito:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=28">
   <link rel="stylesheet" href="extra-games.css?v=27">
-  <link rel="stylesheet" href="appearance.css?v=4">
+  <link rel="stylesheet" href="appearance.css?v=5">
 </head>
 <body>
   <dialog id="gradeDialog" class="grade-dialog" aria-labelledby="gradeTitle">
@@ -32,7 +32,15 @@
       <button type="button" data-background="lilac"><span class="appearance-swatch background-lilac" aria-hidden="true"></span>Lavender</button>
       <button type="button" data-background="peach"><span class="appearance-swatch background-peach" aria-hidden="true"></span>Warm peach</button>
       <button type="button" data-background="custom"><span class="appearance-swatch background-custom" aria-hidden="true"></span>My colors</button>
+      <button type="button" data-background="image"><span class="appearance-swatch background-image-choice" aria-hidden="true">＋</span>My image</button>
     </div></fieldset>
+    <div class="appearance-image-controls">
+      <input id="backgroundImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+      <button id="chooseBackgroundImage" class="secondary-button" type="button">＋ Add a background image</button>
+      <button id="removeBackgroundImage" class="secondary-button" type="button" hidden>Remove image</button>
+      <img id="backgroundImagePreview" alt="Your background image preview" hidden>
+      <p id="backgroundImageStatus" role="status">Your image stays in this browser. PNG, JPG, WEBP, or GIF, up to 8 MB.</p>
+    </div>
     <fieldset><legend>Website colors</legend><div class="appearance-options" id="accentChoices">
       <button type="button" data-accent="forest"><span class="appearance-swatch accent-forest" aria-hidden="true"></span>Forest</button>
       <button type="button" data-accent="blue"><span class="appearance-swatch accent-blue" aria-hidden="true"></span>Ocean blue</button>
@@ -222,7 +230,7 @@
   </dialog>
   <div class="toast" id="toast" role="status"></div>
   <script defer src="facts.js?v=27"></script>
-  <script defer src="appearance.js?v=4"></script>
+  <script defer src="appearance.js?v=5"></script>
   <script defer src="grade.js?v=28"></script>
   <script defer src="extra-games.js?v=29"></script>
   <script defer src="app.js?v=28"></script>

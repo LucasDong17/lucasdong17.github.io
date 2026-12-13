@@ -1,7 +1,8 @@
 // Appearance stays in this browser's storage; the site never sends it to a server.
 globalThis.SCHOOL_APPEARANCE = (() => {
   const KEY = 'schools-helper-appearance-v1';
-  const backgrounds = ['default', 'sky', 'lilac', 'peach', 'custom'];
+  const IMAGE_KEY = 'schools-helper-background-image-v1';
+  const backgrounds = ['default', 'sky', 'lilac', 'peach', 'custom', 'image'];
   const accents = ['forest', 'blue', 'purple', 'coral', 'custom'];
   const emojiSets = {
     none: [], stars: ['✨', '⭐', '🌟', '💫', '🌠'], flowers: ['🌸', '🌼', '🌷', '🌻', '🪻'],
@@ -15,15 +16,23 @@ globalThis.SCHOOL_APPEARANCE = (() => {
   const validColor = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
   const $ = selector => document.querySelector(selector);
   const $$ = selector => [...document.querySelectorAll(selector)];
+  let imageData = loadImageData();
   let choices = readChoices();
   let storageAvailable = true;
   let displayedEmoji = null;
+
+  function loadImageData() {
+    try {
+      const data = localStorage.getItem(IMAGE_KEY);
+      return typeof data === 'string' && /^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(data) ? data : null;
+    } catch { return null; }
+  }
 
   function readChoices() {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
       return {
-        background: backgrounds.includes(saved?.background) ? saved.background : defaults.background,
+        background: backgrounds.includes(saved?.background) && (saved.background !== 'image' || imageData) ? saved.background : defaults.background,
         accent: accents.includes(saved?.accent) ? saved.accent : defaults.accent,
         emoji: Object.hasOwn(emojiSets, saved?.emoji) ? saved.emoji : defaults.emoji,
         font: fonts.includes(saved?.font) ? saved.font : defaults.font,
@@ -94,6 +103,13 @@ globalThis.SCHOOL_APPEARANCE = (() => {
       '--custom-accent-border': mix(choices.customAccent, '#ffffff', 0.65)
     };
     Object.entries(colors).forEach(([name, value]) => root.style.setProperty(name, value));
+    root.style.setProperty('--uploaded-background-image', imageData ? `url("${imageData}")` : 'none');
+    const preview = $('#backgroundImagePreview');
+    if (imageData) preview.src = imageData;
+    else preview.removeAttribute('src');
+    preview.hidden = !imageData;
+    $('#removeBackgroundImage').hidden = !imageData;
+    $('#chooseBackgroundImage').textContent = imageData ? 'Change background image' : '＋ Add a background image';
     $('#customBackground').value = choices.customBackground;
     $('#customPanel').value = choices.customPanel;
     $('#customAccent').value = choices.customAccent;
@@ -113,6 +129,7 @@ globalThis.SCHOOL_APPEARANCE = (() => {
   }
 
   function select(kind, value) {
+    if (kind === 'background' && value === 'image' && !imageData) { $('#backgroundImageInput').click(); return; }
     if (kind === 'background' && backgrounds.includes(value)) choices.background = value;
     else if (kind === 'accent' && accents.includes(value)) choices.accent = value;
     else if (kind === 'emoji' && Object.hasOwn(emojiSets, value)) choices.emoji = value;
@@ -120,6 +137,60 @@ globalThis.SCHOOL_APPEARANCE = (() => {
     else return;
     apply();
     save();
+  }
+
+  function resizeBackground(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = () => {
+        const image = new Image();
+        image.onerror = reject;
+        image.onload = () => {
+          try {
+            const scale = Math.min(1, 1280 / image.width, 1280 / image.height);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(image.width * scale));
+            canvas.height = Math.max(1, Math.round(image.height * scale));
+            const context = canvas.getContext('2d');
+            if (!context) throw new Error('Image canvas unavailable');
+            context.fillStyle = '#ffffff';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.75));
+          } catch (error) { reject(error); }
+        };
+        image.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function selectBackgroundFile(file) {
+    if (!file) return;
+    const status = $('#backgroundImageStatus');
+    if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type)) { status.textContent = 'Choose a PNG, JPG, WEBP, or GIF image.'; $('#backgroundImageInput').value = ''; return; }
+    if (file.size > 8 * 1024 * 1024) { status.textContent = 'Choose an image under 8 MB.'; $('#backgroundImageInput').value = ''; return; }
+    try {
+      const data = await resizeBackground(file);
+      imageData = data;
+      choices.background = 'image';
+      let imageStored = true;
+      try { localStorage.setItem(IMAGE_KEY, data); } catch { imageStored = false; try { localStorage.removeItem(IMAGE_KEY); } catch {} }
+      apply();
+      save();
+      status.textContent = imageStored ? 'Background image saved in this browser.' : 'Background image is available for this visit only.';
+    } catch { status.textContent = 'I could not open that image. Please try another one.'; }
+    finally { $('#backgroundImageInput').value = ''; }
+  }
+
+  function removeBackgroundImage() {
+    imageData = null;
+    try { localStorage.removeItem(IMAGE_KEY); } catch {}
+    if (choices.background === 'image') choices.background = 'default';
+    apply();
+    save();
+    $('#backgroundImageStatus').textContent = 'Background image removed.';
   }
 
   function selectCustom(field, value) {
@@ -137,6 +208,9 @@ globalThis.SCHOOL_APPEARANCE = (() => {
     $('#openAppearance').addEventListener('click', () => dialog.showModal());
     $('#closeAppearance').addEventListener('click', () => dialog.close());
     $$('#backgroundChoices button').forEach(button => button.addEventListener('click', () => select('background', button.dataset.background)));
+    $('#chooseBackgroundImage').addEventListener('click', () => $('#backgroundImageInput').click());
+    $('#backgroundImageInput').addEventListener('change', event => selectBackgroundFile(event.currentTarget.files?.[0]));
+    $('#removeBackgroundImage').addEventListener('click', removeBackgroundImage);
     $$('#accentChoices button').forEach(button => button.addEventListener('click', () => select('accent', button.dataset.accent)));
     $$('#emojiChoices button').forEach(button => button.addEventListener('click', () => select('emoji', button.dataset.emoji)));
     $$('#fontChoices button').forEach(button => button.addEventListener('click', () => select('font', button.dataset.font)));
@@ -145,9 +219,9 @@ globalThis.SCHOOL_APPEARANCE = (() => {
       input.addEventListener('input', () => selectCustom(field, input.value));
       input.addEventListener('change', () => selectCustom(field, input.value));
     });
-    $('#resetAppearance').addEventListener('click', () => { choices = { ...defaults }; apply(); save(); });
+    $('#resetAppearance').addEventListener('click', () => { removeBackgroundImage(); choices = { ...defaults }; apply(); save(); });
     globalThis.addEventListener('storage', event => {
-      if (event.key === KEY) { choices = readChoices(); apply(); }
+      if (event.key === KEY || event.key === IMAGE_KEY) { imageData = loadImageData(); choices = readChoices(); apply(); }
     });
   }
 
