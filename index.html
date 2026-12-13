@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=28">
   <link rel="stylesheet" href="extra-games.css?v=27">
-  <link rel="stylesheet" href="appearance.css?v=1">
+  <link rel="stylesheet" href="appearance.css?v=2">
 </head>
 <body>
   <dialog id="gradeDialog" class="grade-dialog" aria-labelledby="gradeTitle">
@@ -31,13 +31,24 @@
       <button type="button" data-background="sky"><span class="appearance-swatch background-sky" aria-hidden="true"></span>Blue sky</button>
       <button type="button" data-background="lilac"><span class="appearance-swatch background-lilac" aria-hidden="true"></span>Lavender</button>
       <button type="button" data-background="peach"><span class="appearance-swatch background-peach" aria-hidden="true"></span>Warm peach</button>
+      <button type="button" data-background="custom"><span class="appearance-swatch background-custom" aria-hidden="true"></span>My colors</button>
     </div></fieldset>
     <fieldset><legend>Website colors</legend><div class="appearance-options" id="accentChoices">
       <button type="button" data-accent="forest"><span class="appearance-swatch accent-forest" aria-hidden="true"></span>Forest</button>
       <button type="button" data-accent="blue"><span class="appearance-swatch accent-blue" aria-hidden="true"></span>Ocean blue</button>
       <button type="button" data-accent="purple"><span class="appearance-swatch accent-purple" aria-hidden="true"></span>Purple</button>
       <button type="button" data-accent="coral"><span class="appearance-swatch accent-coral" aria-hidden="true"></span>Coral</button>
+      <button type="button" data-accent="custom"><span class="appearance-swatch accent-custom" aria-hidden="true"></span>My color</button>
     </div></fieldset>
+    <fieldset class="custom-appearance"><legend>Create your own</legend>
+      <p>Pick colors to build your own combination. Changes appear right away.</p>
+      <div class="custom-color-grid">
+        <label for="customBackground">Page background <input id="customBackground" type="color" value="#f3f8f3"></label>
+        <label for="customPanel">Card tint <input id="customPanel" type="color" value="#ffffff"></label>
+        <label for="customAccent">Buttons and headings <input id="customAccent" type="color" value="#244b42"></label>
+      </div>
+      <div class="custom-preview" id="customPreview" aria-label="Preview of your custom colors"><span>My website colors</span><strong>Preview card</strong><button type="button" disabled>Button</button></div>
+    </fieldset>
     <div class="appearance-footer"><button id="resetAppearance" class="secondary-button" type="button">Use default look</button><span id="appearanceStatus" role="status"></span></div>
   </dialog>
   <div class="soft-shape shape-one" aria-hidden="true"></div>
@@ -186,7 +197,7 @@
   </dialog>
   <div class="toast" id="toast" role="status"></div>
   <script defer src="facts.js?v=27"></script>
-  <script defer src="appearance.js?v=1"></script>
+  <script defer src="appearance.js?v=2"></script>
   <script defer src="grade.js?v=28"></script>
   <script defer src="extra-games.js?v=29"></script>
   <script defer src="app.js?v=28"></script>
