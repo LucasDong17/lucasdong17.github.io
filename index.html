@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=28">
   <link rel="stylesheet" href="extra-games.css?v=27">
+  <link rel="stylesheet" href="appearance.css?v=1">
 </head>
 <body>
   <dialog id="gradeDialog" class="grade-dialog" aria-labelledby="gradeTitle">
@@ -22,11 +23,28 @@
       <button class="primary-button" type="submit">Start learning →</button>
     </form>
   </dialog>
+  <dialog id="appearanceDialog" class="appearance-dialog" aria-labelledby="appearanceTitle">
+    <div class="appearance-heading"><div><span class="eyebrow">YOUR SPACE</span><h2 id="appearanceTitle">Appearance</h2></div><button id="closeAppearance" class="appearance-close" type="button" aria-label="Close appearance settings">×</button></div>
+    <p>Choose a background and colors for this browser. Other visitors keep their own choices.</p>
+    <fieldset><legend>Background</legend><div class="appearance-options" id="backgroundChoices">
+      <button type="button" data-background="default"><span class="appearance-swatch background-default" aria-hidden="true"></span>Default</button>
+      <button type="button" data-background="sky"><span class="appearance-swatch background-sky" aria-hidden="true"></span>Blue sky</button>
+      <button type="button" data-background="lilac"><span class="appearance-swatch background-lilac" aria-hidden="true"></span>Lavender</button>
+      <button type="button" data-background="peach"><span class="appearance-swatch background-peach" aria-hidden="true"></span>Warm peach</button>
+    </div></fieldset>
+    <fieldset><legend>Website colors</legend><div class="appearance-options" id="accentChoices">
+      <button type="button" data-accent="forest"><span class="appearance-swatch accent-forest" aria-hidden="true"></span>Forest</button>
+      <button type="button" data-accent="blue"><span class="appearance-swatch accent-blue" aria-hidden="true"></span>Ocean blue</button>
+      <button type="button" data-accent="purple"><span class="appearance-swatch accent-purple" aria-hidden="true"></span>Purple</button>
+      <button type="button" data-accent="coral"><span class="appearance-swatch accent-coral" aria-hidden="true"></span>Coral</button>
+    </div></fieldset>
+    <div class="appearance-footer"><button id="resetAppearance" class="secondary-button" type="button">Use default look</button><span id="appearanceStatus" role="status"></span></div>
+  </dialog>
   <div class="soft-shape shape-one" aria-hidden="true"></div>
   <div class="soft-shape shape-two" aria-hidden="true"></div>
   <header class="topbar">
     <a class="brand" href="#coach" aria-label="School's Helper home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>School's <strong>Helper</strong></span></a>
-    <div class="top-actions"><button class="grade-change" id="changeGrade" type="button">Choose grade</button><button class="help-now" id="helpNow" type="button">Need help now?</button><button class="game-launch" type="button" data-open-game>🎮 Relaxing games</button></div>
+    <div class="top-actions"><button class="appearance-launch" id="openAppearance" type="button">🎨 Appearance</button><button class="grade-change" id="changeGrade" type="button">Choose grade</button><button class="help-now" id="helpNow" type="button">Need help now?</button><button class="game-launch" type="button" data-open-game>🎮 Relaxing games</button></div>
   </header>
   <main class="app-shell">
     <section class="welcome" aria-labelledby="welcome-title">
@@ -168,6 +186,7 @@
   </dialog>
   <div class="toast" id="toast" role="status"></div>
   <script defer src="facts.js?v=27"></script>
+  <script defer src="appearance.js?v=1"></script>
   <script defer src="grade.js?v=28"></script>
   <script defer src="extra-games.js?v=29"></script>
   <script defer src="app.js?v=28"></script>
