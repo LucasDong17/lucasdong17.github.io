@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=28">
   <link rel="stylesheet" href="extra-games.css?v=27">
-  <link rel="stylesheet" href="appearance.css?v=2">
+  <link rel="stylesheet" href="appearance.css?v=3">
 </head>
 <body>
   <dialog id="gradeDialog" class="grade-dialog" aria-labelledby="gradeTitle">
@@ -49,10 +49,24 @@
       </div>
       <div class="custom-preview" id="customPreview" aria-label="Preview of your custom colors"><span>My website colors</span><strong>Preview card</strong><button type="button" disabled>Button</button></div>
     </fieldset>
+    <fieldset><legend>Background emojis</legend><div class="appearance-options playful-options" id="emojiChoices">
+      <button type="button" data-emoji="none">None</button>
+      <button type="button" data-emoji="stars">✨ Stars</button>
+      <button type="button" data-emoji="flowers">🌸 Flowers</button>
+      <button type="button" data-emoji="school">📚 School</button>
+      <button type="button" data-emoji="space">🪐 Space</button>
+    </div></fieldset>
+    <fieldset><legend>Website font</legend><div class="appearance-options font-options" id="fontChoices">
+      <button type="button" data-font="default">Default</button>
+      <button type="button" data-font="rounded">Rounded</button>
+      <button type="button" data-font="storybook">Storybook</button>
+      <button type="button" data-font="simple">Simple</button>
+    </div></fieldset>
     <div class="appearance-footer"><button id="resetAppearance" class="secondary-button" type="button">Use default look</button><span id="appearanceStatus" role="status"></span></div>
   </dialog>
   <div class="soft-shape shape-one" aria-hidden="true"></div>
   <div class="soft-shape shape-two" aria-hidden="true"></div>
+  <div id="emojiBackdrop" class="emoji-backdrop" aria-hidden="true"></div>
   <header class="topbar">
     <a class="brand" href="#coach" aria-label="School's Helper home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>School's <strong>Helper</strong></span></a>
     <div class="top-actions"><button class="appearance-launch" id="openAppearance" type="button">🎨 Appearance</button><button class="grade-change" id="changeGrade" type="button">Choose grade</button><button class="help-now" id="helpNow" type="button">Need help now?</button><button class="game-launch" type="button" data-open-game>🎮 Relaxing games</button></div>
@@ -197,7 +211,7 @@
   </dialog>
   <div class="toast" id="toast" role="status"></div>
   <script defer src="facts.js?v=27"></script>
-  <script defer src="appearance.js?v=2"></script>
+  <script defer src="appearance.js?v=3"></script>
   <script defer src="grade.js?v=28"></script>
   <script defer src="extra-games.js?v=29"></script>
   <script defer src="app.js?v=28"></script>

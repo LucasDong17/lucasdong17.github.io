@@ -3,12 +3,18 @@ globalThis.SCHOOL_APPEARANCE = (() => {
   const KEY = 'schools-helper-appearance-v1';
   const backgrounds = ['default', 'sky', 'lilac', 'peach', 'custom'];
   const accents = ['forest', 'blue', 'purple', 'coral', 'custom'];
-  const defaults = { background: 'default', accent: 'forest', customBackground: '#f3f8f3', customPanel: '#ffffff', customAccent: '#244b42' };
+  const emojiSets = {
+    none: [], stars: ['✨', '⭐', '🌟'], flowers: ['🌸', '🌼', '🌷'],
+    school: ['📚', '✏️', '📖'], space: ['🪐', '🌙', '🚀']
+  };
+  const fonts = ['default', 'rounded', 'storybook', 'simple'];
+  const defaults = { background: 'default', accent: 'forest', emoji: 'none', font: 'default', customBackground: '#f3f8f3', customPanel: '#ffffff', customAccent: '#244b42' };
   const validColor = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
   const $ = selector => document.querySelector(selector);
   const $$ = selector => [...document.querySelectorAll(selector)];
   let choices = readChoices();
   let storageAvailable = true;
+  let displayedEmoji = null;
 
   function readChoices() {
     try {
@@ -16,6 +22,8 @@ globalThis.SCHOOL_APPEARANCE = (() => {
       return {
         background: backgrounds.includes(saved?.background) ? saved.background : defaults.background,
         accent: accents.includes(saved?.accent) ? saved.accent : defaults.accent,
+        emoji: Object.hasOwn(emojiSets, saved?.emoji) ? saved.emoji : defaults.emoji,
+        font: fonts.includes(saved?.font) ? saved.font : defaults.font,
         customBackground: validColor(saved?.customBackground) ? saved.customBackground : defaults.customBackground,
         customPanel: validColor(saved?.customPanel) ? saved.customPanel : defaults.customPanel,
         customAccent: validColor(saved?.customAccent) ? saved.customAccent : defaults.customAccent
@@ -41,10 +49,34 @@ globalThis.SCHOOL_APPEARANCE = (() => {
     return target;
   }
 
+  function renderEmojis() {
+    if (displayedEmoji === choices.emoji) return;
+    displayedEmoji = choices.emoji;
+    const backdrop = $('#emojiBackdrop');
+    backdrop.replaceChildren();
+    const symbols = emojiSets[choices.emoji];
+    const positions = [
+      [4, 8], [24, 14], [48, 5], [75, 12], [92, 7],
+      [13, 31], [37, 27], [65, 34], [87, 29],
+      [5, 52], [28, 48], [54, 57], [78, 49], [95, 59],
+      [16, 74], [41, 82], [68, 72], [89, 85]
+    ];
+    positions.forEach(([left, top], index) => {
+      if (!symbols.length) return;
+      const item = document.createElement('span');
+      item.textContent = symbols[index % symbols.length];
+      item.style.left = `${left}%`;
+      item.style.top = `${top}%`;
+      item.style.fontSize = `${26 + index % 4 * 5}px`;
+      backdrop.append(item);
+    });
+  }
+
   function apply() {
     const root = document.documentElement;
     root.dataset.background = choices.background;
     root.dataset.accent = choices.accent;
+    root.dataset.font = choices.font;
     const colors = {
       '--custom-background': choices.customBackground,
       '--custom-panel-tint': mix(choices.customPanel, '#ffffff', 0.78),
@@ -63,6 +95,9 @@ globalThis.SCHOOL_APPEARANCE = (() => {
     $('#customAccent').value = choices.customAccent;
     $$('#backgroundChoices button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.background === choices.background)));
     $$('#accentChoices button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.accent === choices.accent)));
+    $$('#emojiChoices button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.emoji === choices.emoji)));
+    $$('#fontChoices button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.font === choices.font)));
+    renderEmojis();
   }
 
   function save() {
@@ -76,6 +111,8 @@ globalThis.SCHOOL_APPEARANCE = (() => {
   function select(kind, value) {
     if (kind === 'background' && backgrounds.includes(value)) choices.background = value;
     else if (kind === 'accent' && accents.includes(value)) choices.accent = value;
+    else if (kind === 'emoji' && Object.hasOwn(emojiSets, value)) choices.emoji = value;
+    else if (kind === 'font' && fonts.includes(value)) choices.font = value;
     else return;
     apply();
     save();
@@ -97,6 +134,8 @@ globalThis.SCHOOL_APPEARANCE = (() => {
     $('#closeAppearance').addEventListener('click', () => dialog.close());
     $$('#backgroundChoices button').forEach(button => button.addEventListener('click', () => select('background', button.dataset.background)));
     $$('#accentChoices button').forEach(button => button.addEventListener('click', () => select('accent', button.dataset.accent)));
+    $$('#emojiChoices button').forEach(button => button.addEventListener('click', () => select('emoji', button.dataset.emoji)));
+    $$('#fontChoices button').forEach(button => button.addEventListener('click', () => select('font', button.dataset.font)));
     ['customBackground', 'customPanel', 'customAccent'].forEach(field => {
       const input = $(`#${field}`);
       input.addEventListener('input', () => selectCustom(field, input.value));

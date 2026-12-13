@@ -9,9 +9,11 @@ const script = readFileSync(new URL('../appearance.js', import.meta.url), 'utf8'
 function createAppearance(storage = new Map()) {
   function element(dataset = {}) {
     return {
-      dataset, attributes: {}, listeners: {}, textContent: '', open: false,
+      dataset, attributes: {}, listeners: {}, textContent: '', open: false, children: [], style: {},
       addEventListener(type, listener) { this.listeners[type] = listener; },
       setAttribute(name, value) { this.attributes[name] = value; },
+      replaceChildren() { this.children = []; },
+      append(child) { this.children.push(child); },
       click() { this.listeners.click?.(); },
       input(value) { this.value = value; this.listeners.input?.(); },
       showModal() { this.open = true; }, close() { this.open = false; }
@@ -21,16 +23,19 @@ function createAppearance(storage = new Map()) {
   const elements = Object.fromEntries(ids.map(id => [id, element()]));
   const backgrounds = ['default', 'sky', 'lilac', 'peach', 'custom'].map(background => element({ background }));
   const accents = ['forest', 'blue', 'purple', 'coral', 'custom'].map(accent => element({ accent }));
+  const emojis = ['none', 'stars', 'flowers', 'school', 'space'].map(emoji => element({ emoji }));
+  const fonts = ['default', 'rounded', 'storybook', 'simple'].map(font => element({ font }));
   const properties = {};
   const document = {
     documentElement: { dataset: {}, style: { setProperty: (name, value) => { properties[name] = value; } } },
     querySelector: selector => elements[selector.slice(1)],
-    querySelectorAll: selector => selector === '#backgroundChoices button' ? backgrounds : accents
+    querySelectorAll: selector => ({ '#backgroundChoices button': backgrounds, '#accentChoices button': accents, '#emojiChoices button': emojis, '#fontChoices button': fonts })[selector] || [],
+    createElement: () => element()
   };
   const localStorage = { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) };
   const context = vm.createContext({ document, localStorage, addEventListener: () => {} });
   vm.runInContext(script, context);
-  return { appearance: context.SCHOOL_APPEARANCE, document, elements, backgrounds, accents, properties };
+  return { appearance: context.SCHOOL_APPEARANCE, document, elements, backgrounds, accents, emojis, fonts, properties };
 }
 
 test('appearance choices are saved in one browser and another browser stays default', () => {
@@ -54,6 +59,28 @@ test('appearance choices are saved in one browser and another browser stays defa
   assert.equal(otherVisitor.document.documentElement.dataset.accent, 'forest');
   reopened.elements.resetAppearance.click();
   assert.equal(createAppearance(firstStorage).document.documentElement.dataset.background, 'default');
+});
+
+test('background emojis and fonts are personal, persistent, and removable', () => {
+  const storage = new Map();
+  const first = createAppearance(storage);
+  assert.equal(first.elements.emojiBackdrop.children.length, 0);
+  first.emojis[2].click();
+  first.fonts[1].click();
+  assert.equal(first.elements.emojiBackdrop.children.length, 18);
+  assert.equal(first.elements.emojiBackdrop.children[0].textContent, '🌸');
+  assert.equal(first.document.documentElement.dataset.font, 'rounded');
+  assert.equal(first.emojis[2].attributes['aria-pressed'], 'true');
+  const reopened = createAppearance(storage);
+  assert.equal(reopened.elements.emojiBackdrop.children.length, 18);
+  assert.equal(reopened.document.documentElement.dataset.font, 'rounded');
+  const otherVisitor = createAppearance(new Map());
+  assert.equal(otherVisitor.elements.emojiBackdrop.children.length, 0);
+  assert.equal(otherVisitor.document.documentElement.dataset.font, 'default');
+  reopened.emojis[0].click();
+  assert.equal(reopened.elements.emojiBackdrop.children.length, 0);
+  reopened.elements.resetAppearance.click();
+  assert.equal(createAppearance(storage).document.documentElement.dataset.font, 'default');
 });
 
 test('custom color combinations persist locally and reset cleanly', () => {
