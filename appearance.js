@@ -2,7 +2,7 @@
 globalThis.SCHOOL_APPEARANCE = (() => {
   const KEY = 'schools-helper-appearance-v1';
   const IMAGE_KEY = 'schools-helper-background-image-v1';
-  const backgrounds = ['default', 'sky', 'lilac', 'peach', 'custom', 'image'];
+  const backgrounds = ['default', 'sky', 'lilac', 'peach', 'custom', 'galaxy', 'image'];
   const accents = ['forest', 'blue', 'purple', 'coral', 'custom'];
   const emojiSets = {
     none: [], stars: ['✨', '⭐', '🌟', '💫', '🌠'], flowers: ['🌸', '🌼', '🌷', '🌻', '🪻'],
@@ -13,6 +13,13 @@ globalThis.SCHOOL_APPEARANCE = (() => {
   };
   const fonts = ['default', 'rounded', 'storybook', 'simple', 'bubbly', 'friendly', 'handwritten', 'modern', 'typewriter'];
   const defaults = { background: 'default', accent: 'forest', emoji: 'none', font: 'default', customBackground: '#f3f8f3', customPanel: '#ffffff', customAccent: '#244b42' };
+  const themes = {
+    default: { ...defaults },
+    galaxy: { ...defaults, background: 'galaxy', accent: 'custom', emoji: 'space', font: 'modern', customBackground: '#101632', customPanel: '#b4a5df', customAccent: '#7953c7' },
+    ocean: { ...defaults, background: 'sky', accent: 'blue', emoji: 'ocean', font: 'friendly' },
+    garden: { ...defaults, background: 'default', accent: 'forest', emoji: 'nature', font: 'rounded' },
+    sunset: { ...defaults, background: 'peach', accent: 'coral', emoji: 'flowers', font: 'handwritten' }
+  };
   const validColor = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
   const $ = selector => document.querySelector(selector);
   const $$ = selector => [...document.querySelectorAll(selector)];
@@ -28,20 +35,30 @@ globalThis.SCHOOL_APPEARANCE = (() => {
     } catch { return null; }
   }
 
+  function normalizeSettings(saved) {
+    return {
+      background: backgrounds.includes(saved?.background) && (saved.background !== 'image' || imageData) ? saved.background : defaults.background,
+      accent: accents.includes(saved?.accent) ? saved.accent : defaults.accent,
+      emoji: Object.hasOwn(emojiSets, saved?.emoji) ? saved.emoji : defaults.emoji,
+      font: fonts.includes(saved?.font) ? saved.font : defaults.font,
+      customBackground: validColor(saved?.customBackground) ? saved.customBackground : defaults.customBackground,
+      customPanel: validColor(saved?.customPanel) ? saved.customPanel : defaults.customPanel,
+      customAccent: validColor(saved?.customAccent) ? saved.customAccent : defaults.customAccent
+    };
+  }
+
   function readChoices() {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
-      return {
-        background: backgrounds.includes(saved?.background) && (saved.background !== 'image' || imageData) ? saved.background : defaults.background,
-        accent: accents.includes(saved?.accent) ? saved.accent : defaults.accent,
-        emoji: Object.hasOwn(emojiSets, saved?.emoji) ? saved.emoji : defaults.emoji,
-        font: fonts.includes(saved?.font) ? saved.font : defaults.font,
-        customBackground: validColor(saved?.customBackground) ? saved.customBackground : defaults.customBackground,
-        customPanel: validColor(saved?.customPanel) ? saved.customPanel : defaults.customPanel,
-        customAccent: validColor(saved?.customAccent) ? saved.customAccent : defaults.customAccent
-      };
-    } catch { return { ...defaults }; }
+      const settings = normalizeSettings(saved);
+      const savedTheme = saved?.savedTheme && typeof saved.savedTheme === 'object' && !Array.isArray(saved.savedTheme) ? normalizeSettings(saved.savedTheme) : null;
+      const changed = Object.keys(defaults).some(key => settings[key] !== defaults[key]);
+      const theme = (Object.hasOwn(themes, saved?.theme) || saved?.theme === 'custom' || saved?.theme === 'mine' && savedTheme) ? saved.theme : changed ? 'custom' : 'default';
+      return { ...settings, theme, savedTheme };
+    } catch { return { ...defaults, theme: 'default', savedTheme: null }; }
   }
+
+  function currentSettings() { return Object.fromEntries(Object.keys(defaults).map(key => [key, choices[key]])); }
 
   function rgb(color) { return [1, 3, 5].map(start => parseInt(color.slice(start, start + 2), 16)); }
   function hex(parts) { return `#${parts.map(part => Math.round(part).toString(16).padStart(2, '0')).join('')}`; }
@@ -90,6 +107,7 @@ globalThis.SCHOOL_APPEARANCE = (() => {
     root.dataset.background = choices.background;
     root.dataset.accent = choices.accent;
     root.dataset.font = choices.font;
+    root.dataset.theme = choices.theme;
     const colors = {
       '--custom-background': choices.customBackground,
       '--custom-panel-tint': mix(choices.customPanel, '#ffffff', 0.78),
@@ -117,6 +135,10 @@ globalThis.SCHOOL_APPEARANCE = (() => {
     $$('#accentChoices button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.accent === choices.accent)));
     $$('#emojiChoices button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.emoji === choices.emoji)));
     $$('#fontChoices button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.font === choices.font)));
+    $$('#themeChoices button').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.theme === choices.theme));
+      if (button.dataset.theme === 'mine') button.disabled = !choices.savedTheme;
+    });
     renderEmojis();
   }
 
@@ -135,8 +157,25 @@ globalThis.SCHOOL_APPEARANCE = (() => {
     else if (kind === 'emoji' && Object.hasOwn(emojiSets, value)) choices.emoji = value;
     else if (kind === 'font' && fonts.includes(value)) choices.font = value;
     else return;
+    choices.theme = 'custom';
     apply();
     save();
+  }
+
+  function applyTheme(name) {
+    const settings = name === 'mine' ? choices.savedTheme : themes[name];
+    if (!settings) return;
+    choices = { ...choices, ...normalizeSettings(settings), theme: name };
+    apply();
+    save();
+  }
+
+  function saveMyTheme() {
+    choices.savedTheme = currentSettings();
+    choices.theme = 'mine';
+    apply();
+    save();
+    $('#appearanceStatus').textContent = storageAvailable ? 'My theme saved in this browser.' : 'My theme is available for this visit only.';
   }
 
   function resizeBackground(file) {
@@ -175,6 +214,7 @@ globalThis.SCHOOL_APPEARANCE = (() => {
       const data = await resizeBackground(file);
       imageData = data;
       choices.background = 'image';
+      choices.theme = 'custom';
       let imageStored = true;
       try { localStorage.setItem(IMAGE_KEY, data); } catch { imageStored = false; try { localStorage.removeItem(IMAGE_KEY); } catch {} }
       apply();
@@ -187,7 +227,8 @@ globalThis.SCHOOL_APPEARANCE = (() => {
   function removeBackgroundImage() {
     imageData = null;
     try { localStorage.removeItem(IMAGE_KEY); } catch {}
-    if (choices.background === 'image') choices.background = 'default';
+    if (choices.savedTheme?.background === 'image') choices.savedTheme.background = 'default';
+    if (choices.background === 'image') { choices.background = 'default'; choices.theme = 'custom'; }
     apply();
     save();
     $('#backgroundImageStatus').textContent = 'Background image removed.';
@@ -198,6 +239,7 @@ globalThis.SCHOOL_APPEARANCE = (() => {
     choices[field] = value.toLowerCase();
     if (field === 'customAccent') choices.accent = 'custom';
     else choices.background = 'custom';
+    choices.theme = 'custom';
     apply();
     save();
   }
@@ -207,6 +249,8 @@ globalThis.SCHOOL_APPEARANCE = (() => {
     apply();
     $('#openAppearance').addEventListener('click', () => dialog.showModal());
     $('#closeAppearance').addEventListener('click', () => dialog.close());
+    $$('#themeChoices button').forEach(button => button.addEventListener('click', () => applyTheme(button.dataset.theme)));
+    $('#saveMyTheme').addEventListener('click', saveMyTheme);
     $$('#backgroundChoices button').forEach(button => button.addEventListener('click', () => select('background', button.dataset.background)));
     $('#chooseBackgroundImage').addEventListener('click', () => $('#backgroundImageInput').click());
     $('#backgroundImageInput').addEventListener('change', event => selectBackgroundFile(event.currentTarget.files?.[0]));
@@ -219,7 +263,7 @@ globalThis.SCHOOL_APPEARANCE = (() => {
       input.addEventListener('input', () => selectCustom(field, input.value));
       input.addEventListener('change', () => selectCustom(field, input.value));
     });
-    $('#resetAppearance').addEventListener('click', () => { removeBackgroundImage(); choices = { ...defaults }; apply(); save(); });
+    $('#resetAppearance').addEventListener('click', () => { choices = { ...defaults, theme: 'default', savedTheme: choices.savedTheme }; apply(); save(); });
     globalThis.addEventListener('storage', event => {
       if (event.key === KEY || event.key === IMAGE_KEY) { imageData = loadImageData(); choices = readChoices(); apply(); }
     });

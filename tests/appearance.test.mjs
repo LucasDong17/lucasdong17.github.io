@@ -23,7 +23,8 @@ function createAppearance(storage = new Map()) {
   }
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   const elements = Object.fromEntries(ids.map(id => [id, element()]));
-  const backgrounds = ['default', 'sky', 'lilac', 'peach', 'custom', 'image'].map(background => element({ background }));
+  const backgrounds = ['default', 'sky', 'lilac', 'peach', 'custom', 'galaxy', 'image'].map(background => element({ background }));
+  const themes = ['default', 'galaxy', 'ocean', 'garden', 'sunset', 'mine'].map(theme => element({ theme }));
   const accents = ['forest', 'blue', 'purple', 'coral', 'custom'].map(accent => element({ accent }));
   const emojis = ['none', 'stars', 'flowers', 'school', 'space', 'hearts', 'ocean', 'nature', 'music', 'animals', 'treats'].map(emoji => element({ emoji }));
   const fonts = ['default', 'rounded', 'storybook', 'simple', 'bubbly', 'friendly', 'handwritten', 'modern', 'typewriter'].map(font => element({ font }));
@@ -31,7 +32,7 @@ function createAppearance(storage = new Map()) {
   const document = {
     documentElement: { dataset: {}, style: { setProperty: (name, value) => { properties[name] = value; } } },
     querySelector: selector => elements[selector.slice(1)],
-    querySelectorAll: selector => ({ '#backgroundChoices button': backgrounds, '#accentChoices button': accents, '#emojiChoices button': emojis, '#fontChoices button': fonts })[selector] || [],
+    querySelectorAll: selector => ({ '#backgroundChoices button': backgrounds, '#accentChoices button': accents, '#emojiChoices button': emojis, '#fontChoices button': fonts, '#themeChoices button': themes })[selector] || [],
     createElement: tag => tag === 'canvas' ? {
       width: 0, height: 0,
       getContext: () => ({ fillRect() {}, drawImage() {}, fillStyle: '' }),
@@ -43,7 +44,7 @@ function createAppearance(storage = new Map()) {
   class Image { width = 1600; height = 1200; set src(value) { this.value = value; this.onload(); } }
   const context = vm.createContext({ document, localStorage, FileReader, Image, addEventListener: () => {} });
   vm.runInContext(script, context);
-  return { appearance: context.SCHOOL_APPEARANCE, document, elements, backgrounds, accents, emojis, fonts, properties };
+  return { appearance: context.SCHOOL_APPEARANCE, document, elements, backgrounds, accents, emojis, fonts, themes, properties };
 }
 
 test('appearance choices are saved in one browser and another browser stays default', () => {
@@ -76,10 +77,10 @@ test('a background image stays in one browser and can be removed', async () => {
   assert.equal(first.document.documentElement.dataset.background, 'image');
   assert.equal(first.elements.backgroundImagePreview.hidden, false);
   assert.match(first.properties['--uploaded-background-image'], /^url\("data:image\/jpeg;base64,/);
-  assert.equal(first.backgrounds[5].attributes['aria-pressed'], 'true');
+  assert.equal(first.backgrounds[6].attributes['aria-pressed'], 'true');
   first.backgrounds[1].click();
   assert.equal(first.document.documentElement.dataset.background, 'sky');
-  first.backgrounds[5].click();
+  first.backgrounds[6].click();
   assert.equal(first.document.documentElement.dataset.background, 'image');
   const reopened = createAppearance(storage);
   assert.equal(reopened.document.documentElement.dataset.background, 'image');
@@ -91,6 +92,34 @@ test('a background image stays in one browser and can be removed', async () => {
   assert.equal(reopened.document.documentElement.dataset.background, 'default');
   assert.equal(storage.has('schools-helper-background-image-v1'), false);
   assert.equal(createAppearance(storage).elements.backgroundImagePreview.hidden, true);
+});
+
+test('Galaxy changes the whole look and My theme restores a personal mix', () => {
+  const storage = new Map();
+  const first = createAppearance(storage);
+  assert.equal(first.themes[5].disabled, true);
+  first.themes[1].click();
+  assert.equal(first.document.documentElement.dataset.theme, 'galaxy');
+  assert.equal(first.document.documentElement.dataset.background, 'galaxy');
+  assert.equal(first.document.documentElement.dataset.accent, 'custom');
+  assert.equal(first.document.documentElement.dataset.font, 'modern');
+  assert.equal(first.elements.emojiBackdrop.children[0].textContent, '🪐');
+  first.fonts[4].click();
+  first.accents[1].click();
+  assert.equal(first.document.documentElement.dataset.theme, 'custom');
+  first.elements.saveMyTheme.click();
+  assert.equal(first.themes[5].disabled, false);
+  assert.equal(first.document.documentElement.dataset.theme, 'mine');
+  first.themes[2].click();
+  assert.equal(first.document.documentElement.dataset.background, 'sky');
+  first.themes[5].click();
+  assert.equal(first.document.documentElement.dataset.background, 'galaxy');
+  assert.equal(first.document.documentElement.dataset.accent, 'blue');
+  assert.equal(first.document.documentElement.dataset.font, 'bubbly');
+  const reopened = createAppearance(storage);
+  assert.equal(reopened.document.documentElement.dataset.theme, 'mine');
+  assert.equal(reopened.document.documentElement.dataset.background, 'galaxy');
+  assert.equal(createAppearance(new Map()).document.documentElement.dataset.theme, 'default');
 });
 
 test('background upload rejects unsupported and oversized files', async () => {

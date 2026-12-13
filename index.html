@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fredoka:wght@400;500;600;700&family=Kalam:wght@400;700&family=Manrope:wght@700;800&family=Nunito:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=28">
   <link rel="stylesheet" href="extra-games.css?v=27">
-  <link rel="stylesheet" href="appearance.css?v=5">
+  <link rel="stylesheet" href="appearance.css?v=6">
 </head>
 <body>
   <dialog id="gradeDialog" class="grade-dialog" aria-labelledby="gradeTitle">
@@ -26,12 +26,21 @@
   <dialog id="appearanceDialog" class="appearance-dialog" aria-labelledby="appearanceTitle">
     <div class="appearance-heading"><div><span class="eyebrow">YOUR SPACE</span><h2 id="appearanceTitle">Appearance</h2></div><button id="closeAppearance" class="appearance-close" type="button" aria-label="Close appearance settings">×</button></div>
     <p>Choose a background and colors for this browser. Other visitors keep their own choices.</p>
+    <fieldset class="theme-gallery"><legend>One-tap themes</legend><div class="theme-grid" id="themeChoices">
+      <button type="button" data-theme="default"><span class="theme-art theme-art-default" aria-hidden="true">✿</span><strong>Default</strong><small>Calm green</small></button>
+      <button type="button" data-theme="galaxy"><span class="theme-art theme-art-galaxy" aria-hidden="true">🪐 ✨</span><strong>Galaxy</strong><small>Space colors</small></button>
+      <button type="button" data-theme="ocean"><span class="theme-art theme-art-ocean" aria-hidden="true">🐬 🌊</span><strong>Ocean</strong><small>Cool blue</small></button>
+      <button type="button" data-theme="garden"><span class="theme-art theme-art-garden" aria-hidden="true">🦋 🌿</span><strong>Garden</strong><small>Nature green</small></button>
+      <button type="button" data-theme="sunset"><span class="theme-art theme-art-sunset" aria-hidden="true">🌸 ☀️</span><strong>Sunset</strong><small>Warm colors</small></button>
+      <button type="button" data-theme="mine" disabled><span class="theme-art theme-art-mine" aria-hidden="true">🎨</span><strong>My theme</strong><small>Your saved mix</small></button>
+    </div><button id="saveMyTheme" class="secondary-button" type="button">Save current look as My theme</button><p>Change any color, emoji, background, or font after choosing a theme to make it yours.</p></fieldset>
     <fieldset><legend>Background</legend><div class="appearance-options" id="backgroundChoices">
       <button type="button" data-background="default"><span class="appearance-swatch background-default" aria-hidden="true"></span>Default</button>
       <button type="button" data-background="sky"><span class="appearance-swatch background-sky" aria-hidden="true"></span>Blue sky</button>
       <button type="button" data-background="lilac"><span class="appearance-swatch background-lilac" aria-hidden="true"></span>Lavender</button>
       <button type="button" data-background="peach"><span class="appearance-swatch background-peach" aria-hidden="true"></span>Warm peach</button>
       <button type="button" data-background="custom"><span class="appearance-swatch background-custom" aria-hidden="true"></span>My colors</button>
+      <button type="button" data-background="galaxy"><span class="appearance-swatch background-galaxy" aria-hidden="true"></span>Galaxy</button>
       <button type="button" data-background="image"><span class="appearance-swatch background-image-choice" aria-hidden="true">＋</span>My image</button>
     </div></fieldset>
     <div class="appearance-image-controls">
@@ -230,7 +239,7 @@
   </dialog>
   <div class="toast" id="toast" role="status"></div>
   <script defer src="facts.js?v=27"></script>
-  <script defer src="appearance.js?v=5"></script>
+  <script defer src="appearance.js?v=6"></script>
   <script defer src="grade.js?v=28"></script>
   <script defer src="extra-games.js?v=29"></script>
   <script defer src="app.js?v=28"></script>
